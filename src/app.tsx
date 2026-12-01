@@ -1,8 +1,12 @@
-import { LinkOutlined } from '@ant-design/icons';
+import {
+  LinkOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+} from '@ant-design/icons';
 import type { Settings as LayoutSettings } from '@ant-design/pro-components';
-import { SettingDrawer } from '@ant-design/pro-components';
 import type { RequestConfig, RunTimeLayoutConfig } from '@umijs/max';
-import { history, Link } from '@umijs/max';
+import { getIntl, history, Link } from '@umijs/max';
+import { Tooltip } from 'antd';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import React from 'react';
@@ -17,8 +21,9 @@ import {
   Footer,
   LangDropdown,
   OfflineBanner,
-  VersionDropdown,
+  SettingDrawer,
 } from '@/components';
+import SiderResizer from '@/components/SiderResizer';
 import { currentUser as queryCurrentUser } from '@/services/ant-design-pro/api';
 import defaultSettings from '../config/defaultSettings';
 import { errorConfig } from './requestErrorConfig';
@@ -77,6 +82,8 @@ export const layout: RunTimeLayoutConfig = ({
   initialState,
   setInitialState,
 }) => {
+  const intl = getIntl();
+
   return {
     menuItemRender: (item, dom) => {
       if (item.path) {
@@ -95,7 +102,6 @@ export const layout: RunTimeLayoutConfig = ({
         (initialState?.settings as { locale?: boolean })?.locale !== false;
       return [
         <DocLink key="doc" />,
-        <VersionDropdown key="version" />,
         localeEnabled && <LangDropdown key="lang" />,
       ].filter(Boolean);
     },
@@ -150,6 +156,50 @@ export const layout: RunTimeLayoutConfig = ({
     // Replace ProLayout's default ErrorBoundary with our offline-aware version,
     // so chunk load errors show friendly messages instead of "Something went wrong."
     ErrorBoundary,
+    collapsedButtonRender: (collapsed, defaultDom) => {
+      const label = intl.formatMessage({
+        id: collapsed
+          ? 'component.globalHeader.siderExpand'
+          : 'component.globalHeader.siderCollapse',
+        defaultMessage: collapsed ? '展开菜单' : '收起菜单',
+      });
+      const { onClick } = (
+        defaultDom as React.ReactElement<{
+          onClick?: React.MouseEventHandler<HTMLElement>;
+        }>
+      ).props;
+
+      return (
+        <Tooltip title={label} placement="right">
+          <button
+            type="button"
+            aria-label={label}
+            onClick={onClick}
+            style={{
+              position: 'absolute',
+              insetBlockStart: 14,
+              insetInlineEnd: -14,
+              zIndex: 101,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 28,
+              height: 28,
+              padding: 0,
+              color: 'var(--ant-color-text-secondary, #595959)',
+              fontSize: 14,
+              background: 'var(--ant-color-bg-container, #fff)',
+              border: '1px solid var(--ant-color-border-secondary, #e5e7eb)',
+              borderRadius: 8,
+              boxShadow: 'none',
+              cursor: 'pointer',
+            }}
+          >
+            {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+          </button>
+        </Tooltip>
+      );
+    },
     menuHeaderRender: undefined,
     // 自定义 403 页面
     // unAccessible: <div>unAccessible</div>,
@@ -159,8 +209,20 @@ export const layout: RunTimeLayoutConfig = ({
       return (
         <>
           {children}
+          <SiderResizer
+            label={intl.formatMessage({
+              id: 'component.globalHeader.siderResize',
+              defaultMessage: '调整侧栏宽度',
+            })}
+            disabled={initialState?.settings?.layout === 'top'}
+            onWidthChange={(siderWidth) => {
+              setInitialState((s) => ({
+                ...s,
+                settings: { ...s?.settings, siderWidth },
+              }));
+            }}
+          />
           <SettingDrawer
-            disableUrlParams
             enableDarkTheme
             collapse={initialState?.settingDrawerOpen}
             onCollapseChange={(open) => {

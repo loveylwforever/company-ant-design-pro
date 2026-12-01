@@ -14,6 +14,10 @@ const mockHistory = {
 const mockQueryCurrentUser = vi.fn();
 
 vi.mock('@umijs/max', () => ({
+  getIntl: () => ({
+    formatMessage: ({ defaultMessage }: { defaultMessage?: string }) =>
+      defaultMessage,
+  }),
   history: mockHistory,
   Link: ({ children }: any) => children,
 }));
@@ -29,15 +33,15 @@ vi.mock('@/components', () => ({
   Footer: () => null,
   LangDropdown: () => null,
   OfflineBanner: () => null,
-  VersionDropdown: () => null,
-}));
-
-vi.mock('@ant-design/pro-components', () => ({
   SettingDrawer: () => null,
 }));
 
+vi.mock('@/components/SiderResizer', () => ({ default: () => null }));
+
 vi.mock('@ant-design/icons', () => ({
   LinkOutlined: () => null,
+  MenuFoldOutlined: () => null,
+  MenuUnfoldOutlined: () => null,
 }));
 
 vi.mock('./requestErrorConfig', () => ({

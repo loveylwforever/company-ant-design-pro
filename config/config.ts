@@ -212,7 +212,6 @@ export default defineConfig({
 
   mock: {
     include: ['src/pages/**/_mock.ts'],
-    exclude: ['mock/requestRecord.mock.js'],
   },
   utoopack: {
     module: {

@@ -24,6 +24,17 @@ export default {
   'pages.login.submit': 'Login',
   'pages.login.loginWith': 'Login with :',
   'pages.login.registerAccount': 'Register Account',
+  'pages.login.layout.title': 'Layout',
+  'pages.login.layout.left': 'Form on the left',
+  'pages.login.layout.center': 'Centered',
+  'pages.login.layout.right': 'Form on the right',
+  'pages.login.brand.tag': 'ENTERPRISE DESIGN',
+  'pages.login.brand.title': 'Complex work, simpler experience',
+  'pages.login.brand.description':
+    'An enterprise-grade admin frontend solution built on years of best practices, helping teams deliver stable and reliable products.',
+  'pages.login.brand.feature1': 'Design system',
+  'pages.login.brand.feature2': 'Engineering',
+  'pages.login.brand.feature3': 'Ready to use',
   'pages.welcome.link': 'Welcome',
   'pages.welcome.celebrationTitle': 'Welcome to Ant Design Pro {v6}',
   'pages.welcome.alertMessage':
