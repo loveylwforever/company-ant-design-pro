@@ -27,7 +27,7 @@ import type { MenuProps } from 'antd';
 import { Alert, App, Button, Dropdown, Tabs } from 'antd';
 import { createStyles } from 'antd-style';
 import clsx from 'clsx';
-import React, { startTransition, useState } from 'react';
+import React, { startTransition, useEffect, useState } from 'react';
 import { Footer } from '@/components';
 import { login } from '@/services/ant-design-pro/api';
 import { getFakeCaptcha } from '@/services/ant-design-pro/login';
@@ -102,20 +102,30 @@ const useStyles = createStyles(({ token }) => {
       display: 'flex',
       flexDirection: 'column',
       height: '100vh',
+      '@supports (height: 100dvh)': {
+        height: '100dvh',
+      },
       overflow: 'hidden',
+      overscrollBehavior: 'none',
       background: `linear-gradient(135deg, ${token.colorBgLayout} 0%, ${token.colorBgContainer} 100%)`,
+      '& .ant-pro-form-login-container': {
+        overflow: 'hidden',
+        overscrollBehavior: 'none',
+      },
     },
     main: {
       flex: 1,
       minHeight: 0,
       display: 'flex',
       overflow: 'hidden',
+      overscrollBehavior: 'none',
     },
     panel: {
       display: 'flex',
       width: '100%',
       height: '100%',
       overflow: 'hidden',
+      overscrollBehavior: 'none',
       background: token.colorBgContainer,
     },
     panelCenter: {
@@ -213,6 +223,8 @@ const useStyles = createStyles(({ token }) => {
       height: '100%',
       width: '50%',
       padding: '24px 48px',
+      overflow: 'hidden',
+      overscrollBehavior: 'none',
       background: token.colorBgContainer,
       '@media (max-width: 900px)': {
         width: '100%',
@@ -405,6 +417,26 @@ const Login: React.FC = () => {
   const { styles } = useStyles();
   const { message } = App.useApp();
   const intl = useIntl();
+
+  useEffect(() => {
+    const { documentElement, body } = document;
+    const prev = {
+      htmlOverflow: documentElement.style.overflow,
+      bodyOverflow: body.style.overflow,
+      htmlOverscroll: documentElement.style.overscrollBehavior,
+      bodyOverscroll: body.style.overscrollBehavior,
+    };
+    documentElement.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    documentElement.style.overscrollBehavior = 'none';
+    body.style.overscrollBehavior = 'none';
+    return () => {
+      documentElement.style.overflow = prev.htmlOverflow;
+      body.style.overflow = prev.bodyOverflow;
+      documentElement.style.overscrollBehavior = prev.htmlOverscroll;
+      body.style.overscrollBehavior = prev.bodyOverscroll;
+    };
+  }, []);
 
   const fetchUserInfo = async () => {
     const userInfo = await initialState?.fetchUserInfo?.();
