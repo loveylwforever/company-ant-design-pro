@@ -1,8 +1,11 @@
 import { createStyles } from 'antd-style';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 const MIN_WIDTH = 208;
 const MAX_WIDTH = 420;
+
+const clampWidth = (width: number) =>
+  Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Math.round(width)));
 
 interface SiderResizerProps {
   label: string;
@@ -33,9 +36,9 @@ const useStyles = createStyles(({ token }) => ({
       content: '""',
       background: token.colorPrimary,
       borderRadius: 2,
-      opacity: 0,
+      opacity: 0.35,
       transform: 'translateY(-50%)',
-      transition: 'opacity 0.2s',
+      transition: 'opacity 0.12s',
     },
     '&:hover::after, &[data-dragging="true"]::after': {
       opacity: 1,
@@ -50,13 +53,31 @@ const SiderResizer: React.FC<SiderResizerProps> = ({
 }) => {
   const { styles } = useStyles();
   const [rect, setRect] = useState<SiderRect | null>(null);
+  const [previewWidth, setPreviewWidth] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
+  const draggingRef = useRef(false);
+
+  const measureRect = useCallback(() => {
+    const nextSider = document.querySelector('.ant-pro-sider');
+    if (!nextSider) {
+      setRect(null);
+      return;
+    }
+    const bounds = nextSider.getBoundingClientRect();
+    setRect({
+      left: bounds.right,
+      top: bounds.top,
+      width: bounds.width,
+      height: bounds.height,
+    });
+  }, []);
 
   useEffect(() => {
     let sider: Element | null = null;
     let observer: ResizeObserver | undefined;
 
     const update = () => {
+      if (draggingRef.current) return;
       const nextSider = document.querySelector('.ant-pro-sider');
       if (!nextSider) {
         setRect(null);
@@ -68,13 +89,7 @@ const SiderResizer: React.FC<SiderResizerProps> = ({
         observer = new ResizeObserver(update);
         observer.observe(sider);
       }
-      const bounds = sider.getBoundingClientRect();
-      setRect({
-        left: bounds.right,
-        top: bounds.top,
-        width: bounds.width,
-        height: bounds.height,
-      });
+      measureRect();
     };
 
     update();
@@ -83,39 +98,86 @@ const SiderResizer: React.FC<SiderResizerProps> = ({
       observer?.disconnect();
       window.removeEventListener('resize', update);
     };
-  }, [disabled]);
+  }, [disabled, measureRect]);
 
   if (disabled || !rect || rect.width <= 80) return null;
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     event.preventDefault();
+    if (draggingRef.current) return;
+
+    const handle = event.currentTarget;
+    const sider = document.querySelector<HTMLElement>('.ant-pro-sider');
+    const spacer = sider?.previousElementSibling as HTMLElement | null;
+    const targets = [sider, spacer].filter(
+      (element): element is HTMLElement => !!element,
+    );
+    const originals = targets.map((element) => ({
+      element,
+      transition: element.style.transition,
+    }));
     const startX = event.clientX;
     const startWidth = rect.width;
     const previousCursor = document.body.style.cursor;
     const previousUserSelect = document.body.style.userSelect;
+    let nextWidth = startWidth;
+    let frame = 0;
+    let stopped = false;
 
+    const applyPreview = () => {
+      frame = 0;
+      for (const original of originals) {
+        original.element.style.transition = 'none';
+        original.element.style.width = `${nextWidth}px`;
+        original.element.style.maxWidth = `${nextWidth}px`;
+        original.element.style.minWidth = `${nextWidth}px`;
+        original.element.style.flex = `0 0 ${nextWidth}px`;
+      }
+      setPreviewWidth(nextWidth);
+    };
+
+    const restoreTransitions = () => {
+      for (const original of originals) {
+        original.element.style.transition = original.transition;
+      }
+    };
+
+    draggingRef.current = true;
     setDragging(true);
     document.body.style.cursor = 'col-resize';
     document.body.style.userSelect = 'none';
+    handle.setPointerCapture?.(event.pointerId);
 
     const onPointerMove = (moveEvent: PointerEvent) => {
-      const nextWidth = Math.min(
-        MAX_WIDTH,
-        Math.max(
-          MIN_WIDTH,
-          Math.round(startWidth + moveEvent.clientX - startX),
-        ),
-      );
-      onWidthChange(nextWidth);
+      nextWidth = clampWidth(startWidth + moveEvent.clientX - startX);
+      if (!frame) frame = requestAnimationFrame(applyPreview);
     };
 
-    const stopDragging = () => {
-      setDragging(false);
-      document.body.style.cursor = previousCursor;
-      document.body.style.userSelect = previousUserSelect;
+    const stopDragging = (upEvent: PointerEvent) => {
+      if (stopped) return;
+      stopped = true;
+      if (upEvent.type === 'pointerup') {
+        nextWidth = clampWidth(startWidth + upEvent.clientX - startX);
+      }
+
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', stopDragging);
       window.removeEventListener('pointercancel', stopDragging);
+      handle.releasePointerCapture?.(upEvent.pointerId);
+
+      if (frame) {
+        cancelAnimationFrame(frame);
+        applyPreview();
+      }
+      document.body.style.cursor = previousCursor;
+      document.body.style.userSelect = previousUserSelect;
+      if (nextWidth !== startWidth) onWidthChange(nextWidth);
+
+      restoreTransitions();
+      measureRect();
+      draggingRef.current = false;
+      setPreviewWidth(null);
+      setDragging(false);
     };
 
     window.addEventListener('pointermove', onPointerMove);
@@ -130,7 +192,7 @@ const SiderResizer: React.FC<SiderResizerProps> = ({
       data-dragging={dragging}
       className={styles.handle}
       style={{
-        left: rect.left - 3,
+        left: (previewWidth ?? rect.width) - 3,
         top: rect.top + 52,
         height: rect.height - 52,
         margin: 0,

@@ -11,7 +11,7 @@ import { Button, Drawer, message, Segmented, Switch, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import defaultSettings from '../../../config/defaultSettings';
 
 type DrawerSettings = {
@@ -102,8 +102,12 @@ const useStyles = createStyles(({ token }) => ({
       outline: 'none',
       boxShadow: 'none',
     },
-    '& .ant-btn:focus, & .ant-btn:focus-visible': {
-      outline: 'none',
+    '& .ant-btn, & .ant-btn:hover, & .ant-btn:active, & .ant-btn:focus, & .ant-btn:focus-visible':
+      {
+        outline: 'none',
+        boxShadow: 'none',
+      },
+    '& .ant-segmented-item-selected, & .ant-segmented-item:focus-visible': {
       boxShadow: 'none',
     },
     '& .ant-drawer-close': {
@@ -421,7 +425,6 @@ const useStyles = createStyles(({ token }) => ({
     fontSize: 12,
     border: '2px solid transparent',
     borderRadius: 8,
-    boxShadow: 'inset 0 0 0 1px rgba(15, 23, 42, 0.08)',
     cursor: 'pointer',
   },
   colorCaption: {
@@ -480,6 +483,9 @@ const SettingDrawer: React.FC<SettingDrawerProps> = ({
   const intl = useIntl();
   const [messageApi, contextHolder] = message.useMessage();
   const [innerOpen, setInnerOpen] = useState(false);
+  const settingsRef = useRef<DrawerSettings | null>(null);
+  const themeStyleRef = useRef<HTMLStyleElement | null>(null);
+  const themeTimerRef = useRef<number | null>(null);
   const open = collapse ?? innerOpen;
 
   const t: Translate = (id, defaultMessage) =>
@@ -489,6 +495,7 @@ const SettingDrawer: React.FC<SettingDrawerProps> = ({
     () => ({ ...defaultSettings, ...settings }),
     [settings],
   );
+  settingsRef.current = current;
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -509,8 +516,40 @@ const SettingDrawer: React.FC<SettingDrawerProps> = ({
     onCollapseChange?.(next);
   };
 
+  const cleanupThemeStyle = () => {
+    if (themeTimerRef.current !== null) {
+      window.clearTimeout(themeTimerRef.current);
+      themeTimerRef.current = null;
+    }
+    themeStyleRef.current?.remove();
+    themeStyleRef.current = null;
+  };
+
+  useEffect(() => () => cleanupThemeStyle(), []);
+
+  const commitSettings = (next: DrawerSettings, animateTheme = false) => {
+    if (!animateTheme) {
+      onSettingChange?.(next as Partial<ProSettings>);
+      return;
+    }
+
+    cleanupThemeStyle();
+    const style = document.createElement('style');
+    style.textContent =
+      '*, *::before, *::after { transition: none !important; }';
+    document.head.appendChild(style);
+    themeStyleRef.current = style;
+
+    onSettingChange?.(next as Partial<ProSettings>);
+
+    themeTimerRef.current = window.setTimeout(() => {
+      cleanupThemeStyle();
+    }, 500);
+  };
+
   const changeSetting = (key: keyof DrawerSettings, value: unknown) => {
-    const next: DrawerSettings = { ...current, [key]: value };
+    const source = settingsRef.current ?? current;
+    const next: DrawerSettings = { ...source, [key]: value };
 
     if (key === 'layout') {
       next.contentWidth = value === 'top' ? 'Fixed' : 'Fluid';
@@ -524,7 +563,8 @@ const SettingDrawer: React.FC<SettingDrawerProps> = ({
     delete next.logo;
     delete next.pwa;
 
-    onSettingChange?.(next as Partial<ProSettings>);
+    settingsRef.current = next;
+    commitSettings(next, key === 'navTheme');
   };
 
   const copySettings = async () => {
