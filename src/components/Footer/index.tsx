@@ -16,7 +16,11 @@ const Footer: React.FC = () => {
   const { styles } = useStyles();
   const year = new Date().getFullYear();
 
-  return <div className={styles.footer}>Ant Design Pro &copy; {year}</div>;
+  return (
+    <div id="app-footer" className={styles.footer}>
+      Ant Design Pro &copy; {year}
+    </div>
+  );
 };
 
 export default Footer;

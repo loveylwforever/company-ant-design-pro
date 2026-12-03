@@ -40,6 +40,12 @@ export default [
     component: './table-list',
   },
   {
+    name: 'model',
+    icon: 'appstore',
+    path: '/model',
+    component: './model',
+  },
+  {
     path: '/',
     redirect: '/welcome',
   },
