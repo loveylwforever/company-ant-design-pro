@@ -106,6 +106,7 @@ export default {
   'pages.model.detail.updated': '更新时间',
   'pages.model.detail.statistics': '使用情况',
   'pages.model.detail.use': '使用此模型',
+  'pages.model.nav.all': '全部模型',
   'pages.model.nav.home': '首页',
   'pages.model.nav.tasks': '任务',
   'pages.model.nav.libraries': '框架',

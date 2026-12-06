@@ -111,6 +111,7 @@ export default {
   'pages.model.detail.updated': 'Updated',
   'pages.model.detail.statistics': 'Usage',
   'pages.model.detail.use': 'Use this model',
+  'pages.model.nav.all': 'All Models',
   'pages.model.nav.home': 'Home',
   'pages.model.nav.tasks': 'Tasks',
   'pages.model.nav.libraries': 'Libraries',

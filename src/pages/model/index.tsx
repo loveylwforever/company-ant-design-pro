@@ -17,7 +17,7 @@ import {
   Tooltip,
   theme,
 } from 'antd';
-import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import FilterMenu from './components/FilterMenu';
 import ModelCard from './components/ModelCard';
 import ModelDetailDrawer from './components/ModelDetailDrawer';
@@ -40,56 +40,12 @@ const ModelManagement: React.FC = () => {
   const filters = useModelFilters();
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<ModelItem | null>(null);
-  const [openKeys, setOpenKeys] = useState<string[]>(['task']);
-  const contentRef = useRef<HTMLElement>(null);
-  const paginationRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const syncPaginationPosition = () => {
-      const rect = contentRef.current?.getBoundingClientRect();
-      const footer = document.getElementById('app-footer');
-      if (!rect || !paginationRef.current) return;
-
-      paginationRef.current.style.setProperty(
-        '--pagination-left',
-        `${rect.left + rect.width / 2}px`,
-      );
-
-      if (footer) {
-        const distanceFromFooter =
-          window.innerHeight - footer.getBoundingClientRect().top + 12;
-        const bottom = Math.min(
-          Math.max(distanceFromFooter, 12),
-          window.innerHeight - 96,
-        );
-        paginationRef.current.style.setProperty(
-          '--pagination-bottom',
-          `${bottom}px`,
-        );
-      }
-    };
-
-    const observer = new ResizeObserver(syncPaginationPosition);
-    const footer = document.getElementById('app-footer');
-    syncPaginationPosition();
-    if (contentRef.current) observer.observe(contentRef.current);
-    if (footer) observer.observe(footer);
-    window.addEventListener('resize', syncPaginationPosition);
-    window.addEventListener('scroll', syncPaginationPosition, {
-      passive: true,
-    });
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', syncPaginationPosition);
-      window.removeEventListener('scroll', syncPaginationPosition);
-    };
-  }, []);
+  const [openKeys, setOpenKeys] = useState<string[]>(['task', 'language']);
 
   const activeLabel = (() => {
     switch (filters.active.type) {
       case 'home':
-        return translate('pages.model.nav.home', '首页');
+        return translate('pages.model.nav.all', '全部模型');
       case 'task':
         return (
           TASK_LABELS[filters.active.value as ModelTask]?.[locale] ??
@@ -124,24 +80,22 @@ const ModelManagement: React.FC = () => {
   };
 
   return (
-    <PageContainer title={false}>
+    <PageContainer title={false} className={styles.pageContainer}>
       <div className={styles.layout}>
         <aside className={styles.sidebar}>
-          <div className={styles.sidebarScroll}>
-            <FilterMenu
-              query={filters.query}
-              active={filters.active}
-              openKeys={openKeys}
-              locale={locale}
-              translate={translate}
-              onQueryChange={filters.setQuery}
-              onActiveChange={filters.setActive}
-              onOpenKeysChange={setOpenKeys}
-            />
-          </div>
+          <FilterMenu
+            query={filters.query}
+            active={filters.active}
+            openKeys={openKeys}
+            locale={locale}
+            translate={translate}
+            onQueryChange={filters.setQuery}
+            onActiveChange={filters.setActive}
+            onOpenKeysChange={setOpenKeys}
+          />
         </aside>
 
-        <main ref={contentRef} className={styles.content}>
+        <main className={styles.content}>
           <div className={styles.toolbar}>
             <div className={styles.toolbarLeft}>
               <span className={styles.resultText}>
@@ -235,8 +189,8 @@ const ModelManagement: React.FC = () => {
 
           {filters.pageModels.length > 0 ? (
             <>
-              <div>
-                <Row gutter={[16, 16]}>
+              <div className={styles.cardGrid}>
+                <Row gutter={[12, 12]}>
                   {filters.pageModels.map((model) => (
                     <Col key={model.id} xs={24} sm={12} lg={8} xxl={6}>
                       <ModelCard
@@ -251,28 +205,37 @@ const ModelManagement: React.FC = () => {
                 </Row>
               </div>
 
-              <div ref={paginationRef} className={styles.pagination}>
-                <Pagination
-                  current={filters.current}
-                  pageSize={filters.pageSize}
-                  total={filters.filtered.length}
-                  showSizeChanger
-                  pageSizeOptions={[12, 24, 48]}
-                  showQuickJumper
-                  showTotal={(total, range) =>
-                    intl.formatMessage(
-                      {
-                        id: 'pages.model.pagination.total',
-                        defaultMessage: '第 {from}-{to} 条，共 {total} 个模型',
-                      },
-                      { from: range[0], to: range[1], total },
-                    )
-                  }
-                  onChange={(page, size) => {
-                    filters.setCurrent(page);
-                    filters.setPageSize(size);
-                  }}
-                />
+              <div className={styles.paginationWrap}>
+                <div className={styles.paginationBar}>
+                  <Pagination
+                    current={filters.current}
+                    pageSize={filters.pageSize}
+                    total={filters.filtered.length}
+                    responsive
+                    showSizeChanger
+                    pageSizeOptions={[12, 24, 48]}
+                    showQuickJumper
+                    showTotal={(total, range) =>
+                      intl.formatMessage(
+                        {
+                          id: 'pages.model.pagination.total',
+                          defaultMessage:
+                            '第 {from}-{to} 条，共 {total} 个模型',
+                        },
+                        { from: range[0], to: range[1], total },
+                      )
+                    }
+                    onChange={(page, size) => {
+                      const changed =
+                        page !== filters.current || size !== filters.pageSize;
+                      filters.setCurrent(page);
+                      filters.setPageSize(size);
+                      if (changed && window.scrollY > 0) {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }
+                    }}
+                  />
+                </div>
               </div>
             </>
           ) : (

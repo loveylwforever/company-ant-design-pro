@@ -1,161 +1,265 @@
 import { createStyles } from 'antd-style';
 
 export const useStyles = createStyles(({ token, css }) => ({
-  layout: css`
+  pageContainer: css`
+    flex: 1;
     display: flex;
-    gap: 20px;
-    align-items: flex-start;
-    margin: -16px 0 -32px;
+    flex-direction: column;
+
+    & .ant-pro-grid-content,
+    & .ant-pro-grid-content-children {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    & .ant-pro-page-container-warp-page-header.ant-pro-page-container-warp-page-header {
+      padding-block: 6px 8px;
+      padding-inline: 16px;
+
+      & .ant-page-header-breadcrumb {
+        padding-block-start: 0;
+      }
+
+      @media (max-width: 768px) {
+        padding-inline: 12px;
+      }
+    }
+
+    &.ant-pro-page-container .ant-pro-page-container-children-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-inline: 16px;
+      padding-block-end: 12px;
+
+      @media (max-width: 768px) {
+        padding-inline: 12px;
+      }
+    }
+
+    &.ant-pro-page-container
+      .ant-pro-page-container-children-container.ant-pro-page-container-children-container-no-header {
+      padding-block-start: 12px;
+    }
+  `,
+  layout: css`
+    flex: 1;
+    display: flex;
+    gap: 16px;
+    align-items: stretch;
 
     @media (max-width: 992px) {
       flex-direction: column;
-      margin: 0;
+      gap: 12px;
     }
   `,
   sidebar: css`
     position: sticky;
-    top: 72px;
-    flex: 0 0 244px;
-    width: 244px;
-    height: calc(100vh - 88px);
+    top: 68px;
+    align-self: flex-start;
+    flex: 0 0 236px;
+    width: 236px;
+    height: auto;
+    max-height: min(620px, calc(100vh - 140px));
     display: flex;
     flex-direction: column;
     overflow: hidden;
     background: ${token.colorBgContainer};
     border: 1px solid ${token.colorBorderSecondary};
-    border-radius: 14px;
+    border-radius: 12px;
 
     @media (max-width: 992px) {
       position: static;
+      align-self: stretch;
       width: 100%;
       flex: none;
-      height: auto;
-      max-height: 420px;
+      max-height: 360px;
     }
+  `,
+  sidebarHeader: css`
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 10px 8px;
+    border-bottom: 1px solid ${token.colorBorderSecondary};
   `,
   sidebarScroll: css`
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 16px 12px;
+    padding: 8px 10px 10px;
 
     scrollbar-width: thin;
     scrollbar-color: ${token.colorBorder} transparent;
 
     &::-webkit-scrollbar {
-      width: 6px;
+      width: 5px;
     }
     &::-webkit-scrollbar-track {
-      margin-block: 14px;
+      margin-block: 8px;
       background: transparent;
     }
     &::-webkit-scrollbar-thumb {
       background: ${token.colorBorder};
-      border: 1px solid ${token.colorBgContainer};
       border-radius: 999px;
-      background-clip: padding-box;
     }
     &::-webkit-scrollbar-thumb:hover {
       background: ${token.colorTextQuaternary};
-      border: 1px solid ${token.colorBgContainer};
-      border-radius: 999px;
-      background-clip: padding-box;
     }
   `,
-  sidebarSearch: css`
-    margin-bottom: 12px;
+  sidebarAllBtn: css`
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 30px;
+    padding: 0 9px;
+    color: ${token.colorText};
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.16s, border-color 0.16s, color 0.16s;
+
+    &:hover {
+      background: ${token.colorFillTertiary};
+    }
   `,
-  sidebarSection: css`
-    margin-bottom: 8px;
+  filterSection: css`
+    & + & {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed ${token.colorBorderSecondary};
+    }
   `,
-  sidebarTitle: css`
+  sectionToggle: css`
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 10px;
+    width: 100%;
+    padding: 3px 4px;
+    margin-bottom: 4px;
     color: ${token.colorTextTertiary};
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-  `,
-  menu: css`
-    background: transparent !important;
-    border-inline-end: 0 !important;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: color 0.16s, background 0.16s;
 
-    & .ant-menu-item,
-    & .ant-menu-submenu-title {
-      min-height: 36px;
-      margin-block: 2px;
-      margin-inline: 0;
-      border-radius: 8px;
-      font-size: 13px;
-      line-height: 36px;
-    }
-
-    & .ant-menu-item-selected {
-      color: ${token.colorPrimary} !important;
-      font-weight: 600;
-      background: ${token.colorPrimaryBg} !important;
-    }
-
-    & .ant-menu-submenu-title {
+    &:hover {
       color: ${token.colorTextSecondary};
-    }
-
-    & .ant-menu-item .anticon,
-    & .ant-menu-submenu-title .anticon {
-      font-size: 14px;
+      background: ${token.colorFillQuaternary};
     }
   `,
-  menuItemLabel: css`
-    display: flex;
+  sectionToggleLeft: css`
+    display: inline-flex;
     align-items: center;
     gap: 6px;
-    width: 100%;
-    min-width: 0;
   `,
-  menuItemIcon: css`
+  sectionToggleRight: css`
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+  `,
+  sectionArrow: css`
+    font-size: 9px;
+    transition: transform 0.18s ease;
+  `,
+  sectionArrowOpen: css`
+    transform: rotate(90deg);
+  `,
+  filterList: css`
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  `,
+  filterRow: css`
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    height: 27px;
+    padding: 0 8px;
+    color: ${token.colorTextSecondary};
+    font-size: 12.5px;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.16s, color 0.16s, border-color 0.16s;
+
+    &:hover {
+      color: ${token.colorText};
+      background: ${token.colorFillTertiary};
+    }
+  `,
+  filterRowActive: css`
+    color: ${token.colorPrimary} !important;
+    font-weight: 600;
+    background: ${token.colorPrimaryBg} !important;
+    border-color: ${token.colorPrimaryBorder} !important;
+  `,
+  filterRowIcon: css`
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
     width: 14px;
-    color: inherit;
     font-size: 13px;
   `,
-  menuItemText: css`
+  filterRowText: css`
     flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   `,
-  orgList: css`
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+  filterCount: css`
+    flex-shrink: 0;
+    color: ${token.colorTextTertiary};
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   `,
-  orgItem: css`
+  chipGroup: css`
     display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  `,
+  filterChip: css`
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 7px 10px;
-    overflow: hidden;
-    text-align: left;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 9px;
+    gap: 4px;
+    height: 24px;
+    padding: 0 7px;
+    color: ${token.colorTextSecondary};
+    font-size: 11px;
+    background: ${token.colorFillQuaternary};
+    border: 1px solid ${token.colorBorderSecondary};
+    border-radius: 999px;
     cursor: pointer;
-    transition: background 0.18s, border-color 0.18s;
+    transition: background 0.16s, border-color 0.16s, color 0.16s;
 
     &:hover {
+      color: ${token.colorText};
+      border-color: ${token.colorBorder};
       background: ${token.colorFillTertiary};
     }
   `,
-  orgActive: css`
+  filterChipActive: css`
+    color: ${token.colorPrimary} !important;
+    font-weight: 600;
     background: ${token.colorPrimaryBg} !important;
     border-color: ${token.colorPrimaryBorder} !important;
   `,
@@ -164,32 +268,56 @@ export const useStyles = createStyles(({ token, css }) => ({
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 16px;
+    height: 16px;
     color: ${token.colorTextLightSolid};
-    font-size: 10px;
+    font-size: 8.5px;
     font-weight: 700;
-    border-radius: 8px;
+    border-radius: 4px;
   `,
-  orgInfo: css`
-    flex: 1;
+  orgGrid: css`
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  `,
+  orgCell: css`
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
     min-width: 0;
+    height: 27px;
+    padding: 0 8px;
+    color: ${token.colorTextSecondary};
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.16s, color 0.16s, border-color 0.16s;
+
+    &:hover {
+      color: ${token.colorText};
+      background: ${token.colorFillTertiary};
+    }
+  `,
+  orgActive: css`
+    color: ${token.colorPrimary} !important;
+    font-weight: 600;
+    background: ${token.colorPrimaryBg} !important;
+    border-color: ${token.colorPrimaryBorder} !important;
   `,
   orgName: css`
-    display: block;
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
-    color: ${token.colorText};
-    font-size: 12px;
-    font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
   `,
   orgCount: css`
     flex-shrink: 0;
-    min-width: 18px;
     color: ${token.colorTextTertiary};
     font-size: 11px;
-    text-align: right;
     font-variant-numeric: tabular-nums;
   `,
   content: css`
@@ -197,20 +325,21 @@ export const useStyles = createStyles(({ token, css }) => ({
     flex: 1;
     flex-direction: column;
     min-width: 0;
-    min-height: calc(100vh - 88px);
-    padding-bottom: 120px;
+  `,
+  cardGrid: css`
+    flex: none;
   `,
   toolbar: css`
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
-    padding: 10px 16px;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 8px 14px;
     background: ${token.colorBgContainer};
     border: 1px solid ${token.colorBorderSecondary};
-    border-radius: 14px;
+    border-radius: 12px;
   `,
   toolbarLeft: css`
     display: flex;
@@ -236,7 +365,7 @@ export const useStyles = createStyles(({ token, css }) => ({
     height: 100%;
     background: ${token.colorBgContainer};
     border: 1px solid ${token.colorBorderSecondary};
-    border-radius: 14px;
+    border-radius: 12px;
     transition:
       transform 0.2s ease,
       box-shadow 0.2s ease,
@@ -252,25 +381,25 @@ export const useStyles = createStyles(({ token, css }) => ({
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 18px !important;
+    padding: 14px 16px !important;
   `,
   cardHead: css`
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   `,
   modelIcon: css`
     display: flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 42px;
-    height: 42px;
+    width: 38px;
+    height: 38px;
     color: ${token.colorTextLightSolid};
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
-    border-radius: 11px;
+    border-radius: 10px;
   `,
   cardTitleWrap: css`
     flex: 1;
@@ -294,19 +423,19 @@ export const useStyles = createStyles(({ token, css }) => ({
   cardDesc: css`
     display: -webkit-box;
     overflow: hidden;
-    min-height: 38px;
-    margin-bottom: 12px;
+    min-height: 36px;
+    margin-bottom: 10px;
     color: ${token.colorTextSecondary};
     font-size: 12px;
-    line-height: 1.6;
+    line-height: 1.55;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   `,
   tagRow: css`
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
-    margin-bottom: 14px;
+    gap: 4px;
+    margin-bottom: 10px;
   `,
   metaTag: css`
     margin: 0;
@@ -319,7 +448,7 @@ export const useStyles = createStyles(({ token, css }) => ({
     justify-content: space-between;
     gap: 8px;
     margin-top: auto;
-    padding-top: 12px;
+    padding-top: 10px;
     border-top: 1px solid ${token.colorBorderSecondary};
   `,
   metrics: css`
@@ -373,16 +502,45 @@ export const useStyles = createStyles(({ token, css }) => ({
     font-size: 14px;
     line-height: 1.8;
   `,
-  pagination: css`
-    position: fixed;
-    z-index: 5;
-    bottom: var(--pagination-bottom, 47px);
-    left: var(--pagination-left, 50%);
-    transform: translateX(-50%);
+  paginationWrap: css`
+    position: sticky;
+    bottom: 12px;
+    z-index: 10;
     display: flex;
     justify-content: center;
+    margin-top: auto;
+    padding-top: 14px;
+    pointer-events: none;
+  `,
+  paginationBar: css`
+    pointer-events: auto;
+    max-width: 100%;
+    padding: 8px 14px;
+    background: color-mix(in srgb, ${token.colorBgContainer} 88%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid ${token.colorBorderSecondary};
+    border-radius: 12px;
+    box-shadow: ${token.boxShadowSecondary};
+
+    & .ant-pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      row-gap: 8px;
+    }
+
+    @media (max-width: 768px) {
+      width: 100%;
+      padding: 8px 12px;
+    }
   `,
   empty: css`
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: 64px 0;
   `,
   statusBadge: css`

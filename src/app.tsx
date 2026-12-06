@@ -85,6 +85,9 @@ export const layout: RunTimeLayoutConfig = ({
   const intl = getIntl();
 
   return {
+    // ProLayout 默认给外层 Layout 设了 min-height: 100%，但它的父级高度是
+    // auto，导致短内容页面撑不满视口、页脚跟着内容上移。这里显式覆盖。
+    style: { minHeight: '100vh' },
     menuItemRender: (item, dom) => {
       if (item.path) {
         return (
