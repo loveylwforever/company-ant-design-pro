@@ -43,4 +43,34 @@ export default {
   'app.setting.navigationmode.top.hint': 'More content space',
   'app.setting.navigationmode.mix.label': 'Mix nav',
   'app.setting.navigationmode.mix.hint': 'Best of both',
+  'app.setting.section.appearance': 'Appearance',
+  'app.setting.section.appearance.desc':
+    'Choose the menu tone and accent color. Changes preview instantly.',
+  'app.setting.menuTheme': 'Menu Theme',
+  'app.setting.menuTheme.desc':
+    'Pick a light or dark menu style and preview it instantly.',
+  'app.setting.pagestyle.light.hint': 'Bright and clean light UI',
+  'app.setting.pagestyle.realdark.hint': 'Calm, low-glare dark UI',
+  'app.setting.themecolor.desc':
+    'Accent color applies to buttons, links and active states.',
+  'app.setting.themecolor.current': 'Current color',
+  'app.setting.navigationmode.desc':
+    'Choose how navigation is structured; preview updates instantly.',
+  'app.setting.sidermenutype.desc':
+    'Choose how sidebar menu levels are presented.',
+  'app.setting.sidermenutype-sub.hint': 'Show full nested menu',
+  'app.setting.sidermenutype-group.hint': 'Grouped menu sections',
+  'app.setting.layoutsettings.desc':
+    'Fine-tune content width and fixed header/sidebar behavior.',
+  'app.setting.content-width.desc':
+    'Fixed centers content; Fluid fills available space.',
+  'app.setting.fixedheader.desc': 'Keep the header visible while scrolling.',
+  'app.setting.fixedsidebar.desc': 'Keep the sidebar fixed while scrolling.',
+  'app.setting.splitMenus.desc':
+    'Split top-level menus into the header in mix layout.',
+  'app.setting.regionalsettings.desc':
+    'Control visibility of header, footer and menu areas.',
+  'app.setting.othersettings.desc': 'Auxiliary display and accessibility.',
+  'app.setting.weakmode.desc':
+    'Increase contrast for color-blind friendly viewing.',
 };
