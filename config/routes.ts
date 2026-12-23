@@ -4,7 +4,7 @@ export default [
     layout: false,
     routes: [
       {
-        name: '登录',
+        name: 'login',
         path: '/user/login',
         component: './user/login',
       },
@@ -12,13 +12,13 @@ export default [
   },
   {
     path: '/welcome',
-    name: '欢迎',
+    name: 'welcome',
     icon: 'smile',
     component: './Welcome',
   },
   {
     path: '/admin',
-    name: '管理页',
+    name: 'admin',
     icon: 'crown',
     access: 'canAdmin',
     routes: [
@@ -28,13 +28,13 @@ export default [
       },
       {
         path: '/admin/sub-page',
-        name: '二级管理页',
+        name: 'sub-page',
         component: './Admin',
       },
     ],
   },
   {
-    name: '查询表格',
+    name: 'list.table-list',
     icon: 'table',
     path: '/list',
     component: './table-list',
@@ -44,6 +44,12 @@ export default [
     icon: 'appstore',
     path: '/model',
     component: './model',
+  },
+  {
+    name: 'chatbot',
+    icon: 'robot',
+    path: '/chatbot',
+    component: './chatbot',
   },
   {
     path: '/',
