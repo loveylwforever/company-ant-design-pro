@@ -28,17 +28,12 @@ const TypewriterTitle: React.FC = () => {
   const done = index >= WELCOME_TEXT.length;
 
   useEffect(() => {
+    if (done) return;
     const timer = setInterval(() => {
-      setIndex((i) => {
-        if (i >= WELCOME_TEXT.length) {
-          clearInterval(timer);
-          return i;
-        }
-        return i + 1;
-      });
+      setIndex((i) => Math.min(i + 1, WELCOME_TEXT.length));
     }, 80);
     return () => clearInterval(timer);
-  }, []);
+  }, [done]);
 
   return (
     <>
@@ -196,6 +191,22 @@ const ChatbotPage: React.FC = () => {
     setActiveKey(key);
   };
 
+  const deleteConversation = (conversationKey: string) => {
+    const remaining = conversations.filter((c) => c.key !== conversationKey);
+    if (remaining.length === 0) {
+      const key = generateId();
+      setConversations([
+        { key, label: '💬 新对话', group: '今天', isDraft: true },
+      ]);
+      setActiveKey(key);
+      return;
+    }
+    setConversations(remaining);
+    if (activeKey === conversationKey) {
+      setActiveKey(remaining[0]?.key ?? '');
+    }
+  };
+
   const bubbleItems = useMemo<BubbleItemType[]>(
     () =>
       parsedMessages.map((msg) => {
@@ -264,24 +275,7 @@ const ChatbotPage: React.FC = () => {
                   items: [{ key: 'delete', label: '删除', danger: true }],
                   onClick: ({ key }) => {
                     if (key === 'delete') {
-                      setConversations((prev) => {
-                        const next = prev.filter(
-                          (c) => c.key !== conversation.key,
-                        );
-                        if (next.length === 0) {
-                          const key = generateId();
-                          next.push({
-                            key,
-                            label: '💬 新对话',
-                            group: '今天',
-                            isDraft: true,
-                          });
-                          setActiveKey(key);
-                        } else if (activeKey === conversation.key) {
-                          setActiveKey(next[0]?.key ?? '');
-                        }
-                        return next;
-                      });
+                      deleteConversation(conversation.key);
                     }
                   },
                 })}
