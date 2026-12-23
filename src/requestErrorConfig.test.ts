@@ -1,20 +1,26 @@
-import { message, notification } from 'antd';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { feedback } from '@/components/FeedbackBridge';
 import { errorConfig } from './requestErrorConfig';
 
-vi.mock('antd', () => ({
-  message: {
+vi.mock('@/components/FeedbackBridge', () => ({
+  feedback: {
     warning: vi.fn(),
     error: vi.fn(),
-  },
-  notification: {
-    open: vi.fn(),
+    notify: vi.fn(),
   },
 }));
 
 vi.mock('@umijs/max', () => ({
   getIntl: vi.fn(() => ({
-    formatMessage: vi.fn(({ defaultMessage }) => defaultMessage),
+    formatMessage: vi.fn(
+      (
+        { defaultMessage }: { defaultMessage?: string },
+        values?: Record<string, unknown>,
+      ) =>
+        (defaultMessage ?? '').replace(/\{(\w+)\}/g, (_, key: string) =>
+          String(values?.[key] ?? ''),
+        ),
+    ),
   })),
 }));
 
@@ -97,9 +103,9 @@ describe('requestErrorConfig', () => {
 
       errorHandler(error, {});
 
-      expect(message.warning).not.toHaveBeenCalled();
-      expect(message.error).not.toHaveBeenCalled();
-      expect(notification.open).not.toHaveBeenCalled();
+      expect(feedback.warning).not.toHaveBeenCalled();
+      expect(feedback.error).not.toHaveBeenCalled();
+      expect(feedback.notify).not.toHaveBeenCalled();
     });
 
     it('should handle WARN_MESSAGE showType', () => {
@@ -113,7 +119,7 @@ describe('requestErrorConfig', () => {
 
       errorHandler(error, {});
 
-      expect(message.warning).toHaveBeenCalledWith('This is a warning');
+      expect(feedback.warning).toHaveBeenCalledWith('This is a warning');
     });
 
     it('should handle ERROR_MESSAGE showType', () => {
@@ -127,7 +133,7 @@ describe('requestErrorConfig', () => {
 
       errorHandler(error, {});
 
-      expect(message.error).toHaveBeenCalledWith('This is an error');
+      expect(feedback.error).toHaveBeenCalledWith('This is an error');
     });
 
     it('should handle NOTIFICATION showType', () => {
@@ -141,7 +147,7 @@ describe('requestErrorConfig', () => {
 
       errorHandler(error, {});
 
-      expect(notification.open).toHaveBeenCalledWith({
+      expect(feedback.notify).toHaveBeenCalledWith({
         title: 1004,
         description: 'This is a notification',
       });
@@ -161,9 +167,9 @@ describe('requestErrorConfig', () => {
       window.stop();
 
       // REDIRECT 分支不应触发任何消息/通知提示
-      expect(message.warning).not.toHaveBeenCalled();
-      expect(message.error).not.toHaveBeenCalled();
-      expect(notification.open).not.toHaveBeenCalled();
+      expect(feedback.warning).not.toHaveBeenCalled();
+      expect(feedback.error).not.toHaveBeenCalled();
+      expect(feedback.notify).not.toHaveBeenCalled();
     });
 
     it('should handle default case for unknown showType', () => {
@@ -177,7 +183,7 @@ describe('requestErrorConfig', () => {
 
       errorHandler(error, {});
 
-      expect(message.error).toHaveBeenCalledWith('Unknown error type');
+      expect(feedback.error).toHaveBeenCalledWith('Unknown error type');
     });
 
     it('should handle axios response error', () => {
@@ -189,7 +195,9 @@ describe('requestErrorConfig', () => {
 
       errorHandler(error, {});
 
-      expect(message.error).toHaveBeenCalledWith('Response status:500');
+      expect(feedback.error).toHaveBeenCalledWith(
+        'Request failed (status: 500)',
+      );
     });
 
     it('should handle offline error', () => {
@@ -205,7 +213,7 @@ describe('requestErrorConfig', () => {
       try {
         errorHandler(error, {});
 
-        expect(message.error).toHaveBeenCalledWith(
+        expect(feedback.error).toHaveBeenCalledWith(
           'Network unavailable. Please check your connection and try again.',
         );
       } finally {
@@ -222,8 +230,8 @@ describe('requestErrorConfig', () => {
 
       errorHandler(error, {});
 
-      expect(message.error).toHaveBeenCalledWith(
-        'None response! Please retry.',
+      expect(feedback.error).toHaveBeenCalledWith(
+        'No response from server. Please try again.',
       );
     });
 
@@ -232,8 +240,8 @@ describe('requestErrorConfig', () => {
 
       errorHandler(error, {});
 
-      expect(message.error).toHaveBeenCalledWith(
-        'Request error, please retry.',
+      expect(feedback.error).toHaveBeenCalledWith(
+        'Request failed. Please try again.',
       );
     });
   });

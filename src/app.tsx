@@ -18,6 +18,7 @@ import {
   AvatarDropdown,
   DocLink,
   ErrorBoundary,
+  FeedbackBridge,
   Footer,
   LangDropdown,
   OfflineBanner,
@@ -30,6 +31,8 @@ import { errorConfig } from './requestErrorConfig';
 
 const isDev = process.env.NODE_ENV === 'development';
 const loginPath = '/user/login';
+const apiBaseUrl =
+  typeof process !== 'undefined' ? process.env.API_BASE_URL : undefined;
 
 /**
  * @see https://umijs.org/docs/api/runtime-config#getinitialstate
@@ -57,11 +60,7 @@ export async function getInitialState(): Promise<{
   };
   // 如果不是登录页面，执行
   const { location } = history;
-  if (
-    ![loginPath, '/user/register', '/user/register-result'].includes(
-      location.pathname,
-    )
-  ) {
+  if (location.pathname !== loginPath) {
     const currentUser = await fetchUserInfo();
     return {
       fetchUserInfo,
@@ -110,7 +109,7 @@ export const layout: RunTimeLayoutConfig = ({
     },
     avatarProps: {
       src: initialState?.currentUser?.avatar,
-      title: 'ProUser',
+      title: initialState?.currentUser?.name ?? 'ProUser',
       render: (_, avatarChildren) => (
         <AvatarDropdown>{avatarChildren}</AvatarDropdown>
       ),
@@ -212,6 +211,7 @@ export const layout: RunTimeLayoutConfig = ({
       return (
         <>
           {children}
+          <FeedbackBridge />
           <SiderResizer
             label={intl.formatMessage({
               id: 'component.globalHeader.siderResize',
@@ -255,7 +255,9 @@ export const layout: RunTimeLayoutConfig = ({
  * @doc https://umijs.org/docs/max/request#配置
  */
 export const request: RequestConfig = {
-  baseURL: isDev ? '' : 'https://pro-api.ant-design-demo.workers.dev',
+  baseURL: isDev
+    ? ''
+    : apiBaseUrl || 'https://pro-api.ant-design-demo.workers.dev',
   ...errorConfig,
 };
 

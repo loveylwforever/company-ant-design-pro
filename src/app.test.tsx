@@ -30,6 +30,7 @@ vi.mock('@/components', () => ({
   AvatarDropdown: () => null,
   DocLink: () => null,
   ErrorBoundary: ({ children }: any) => children,
+  FeedbackBridge: () => null,
   Footer: () => null,
   LangDropdown: () => null,
   OfflineBanner: () => null,

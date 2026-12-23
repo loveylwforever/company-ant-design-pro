@@ -1,7 +1,7 @@
 ﻿import type { RequestOptions } from '@@/plugin-request/request';
 import type { RequestConfig } from '@umijs/max';
 import { getIntl } from '@umijs/max';
-import { message, notification } from 'antd';
+import { feedback } from '@/components/FeedbackBridge';
 
 // 错误处理方案： 错误类型
 enum ErrorShowType {
@@ -19,6 +19,12 @@ interface ResponseStructure {
   errorMessage?: string;
   showType?: ErrorShowType;
 }
+
+const translate = (
+  id: string,
+  defaultMessage: string,
+  values?: Record<string, string | number>,
+) => getIntl().formatMessage({ id, defaultMessage }, values);
 
 /**
  * @name 错误处理
@@ -52,13 +58,13 @@ export const errorConfig: RequestConfig = {
               // do nothing
               break;
             case ErrorShowType.WARN_MESSAGE:
-              message.warning(errorMessage);
+              feedback.warning(errorMessage);
               break;
             case ErrorShowType.ERROR_MESSAGE:
-              message.error(errorMessage);
+              feedback.error(errorMessage);
               break;
             case ErrorShowType.NOTIFICATION:
-              notification.open({
+              feedback.notify({
                 title: errorCode,
                 description: errorMessage,
               });
@@ -67,25 +73,37 @@ export const errorConfig: RequestConfig = {
               window.location.href = '/user/login';
               break;
             default:
-              message.error(errorMessage);
+              feedback.error(errorMessage);
           }
         }
       } else if (error.response) {
         // Axios 的错误
         // 请求成功发出且服务器也响应了状态码，但状态代码超出了 2xx 的范围
-        message.error(`Response status:${error.response.status}`);
+        feedback.error(
+          translate(
+            'app.request.httpError',
+            'Request failed (status: {status})',
+            { status: error.response.status },
+          ),
+        );
       } else if (typeof navigator !== 'undefined' && !navigator.onLine) {
-        message.error(
-          getIntl().formatMessage({
-            id: 'app.request.offline',
-            defaultMessage:
-              'Network unavailable. Please check your connection and try again.',
-          }),
+        feedback.error(
+          translate(
+            'app.request.offline',
+            'Network unavailable. Please check your connection and try again.',
+          ),
         );
       } else if (error.request) {
-        message.error('None response! Please retry.');
+        feedback.error(
+          translate(
+            'app.request.noResponse',
+            'No response from server. Please try again.',
+          ),
+        );
       } else {
-        message.error('Request error, please retry.');
+        feedback.error(
+          translate('app.request.error', 'Request failed. Please try again.'),
+        );
       }
     },
   },

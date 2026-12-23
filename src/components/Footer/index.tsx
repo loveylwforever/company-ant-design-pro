@@ -3,8 +3,11 @@ import React from 'react';
 
 const useStyles = createStyles(({ token }) => ({
   footer: {
-    padding: '12px 24px',
-    textAlign: 'center',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 32,
+    padding: '0 24px',
     color: token.colorTextDescription,
     fontSize: token.fontSizeSM,
     lineHeight: token.lineHeight,

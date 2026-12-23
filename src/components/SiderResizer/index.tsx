@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 const MIN_WIDTH = 208;
 const MAX_WIDTH = 420;
+const KEYBOARD_STEP = 16;
 
 const clampWidth = (width: number) =>
   Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Math.round(width)));
@@ -40,8 +41,13 @@ const useStyles = createStyles(({ token }) => ({
       transform: 'translateY(-50%)',
       transition: 'opacity 0.12s',
     },
-    '&:hover::after, &[data-dragging="true"]::after': {
+    '&:hover::after, &[data-dragging="true"]::after, &:focus-visible::after': {
       opacity: 1,
+    },
+    '&:focus-visible': {
+      outline: `2px solid ${token.colorPrimary}`,
+      outlineOffset: 0,
+      borderRadius: 3,
     },
   },
 }));
@@ -102,7 +108,7 @@ const SiderResizer: React.FC<SiderResizerProps> = ({
 
   if (disabled || !rect || rect.width <= 80) return null;
 
-  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointerDown = (event: React.PointerEvent<HTMLHRElement>) => {
     event.preventDefault();
     if (draggingRef.current) return;
 
@@ -163,7 +169,11 @@ const SiderResizer: React.FC<SiderResizerProps> = ({
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', stopDragging);
       window.removeEventListener('pointercancel', stopDragging);
-      handle.releasePointerCapture?.(upEvent.pointerId);
+      try {
+        handle.releasePointerCapture?.(upEvent.pointerId);
+      } catch {
+        // pointercancel 后指针已失效，释放捕获可能抛 NotFoundError，忽略即可
+      }
 
       if (frame) {
         cancelAnimationFrame(frame);
@@ -185,10 +195,38 @@ const SiderResizer: React.FC<SiderResizerProps> = ({
     window.addEventListener('pointercancel', stopDragging);
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLHRElement>) => {
+    let next: number;
+    switch (event.key) {
+      case 'ArrowLeft':
+        next = clampWidth(rect.width - KEYBOARD_STEP);
+        break;
+      case 'ArrowRight':
+        next = clampWidth(rect.width + KEYBOARD_STEP);
+        break;
+      case 'Home':
+        next = MIN_WIDTH;
+        break;
+      case 'End':
+        next = MAX_WIDTH;
+        break;
+      default:
+        return;
+    }
+
+    if (next === rect.width) return;
+    event.preventDefault();
+    onWidthChange(next);
+  };
+
   return (
     <hr
       aria-label={label}
       aria-orientation="vertical"
+      aria-valuemin={MIN_WIDTH}
+      aria-valuemax={MAX_WIDTH}
+      aria-valuenow={Math.round(rect.width)}
+      tabIndex={0}
       data-dragging={dragging}
       className={styles.handle}
       style={{
@@ -199,6 +237,7 @@ const SiderResizer: React.FC<SiderResizerProps> = ({
         border: 0,
         background: 'transparent',
       }}
+      onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}
     />
   );

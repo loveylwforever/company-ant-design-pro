@@ -13,6 +13,7 @@ import { AvatarDropdown } from './RightContent/AvatarDropdown';
  * 业务组件
  */
 export { default as ErrorBoundary } from './ErrorBoundary';
+export { FeedbackBridge, feedback } from './FeedbackBridge';
 export { default as OfflineBanner } from './OfflineBanner';
 export { default as SettingDrawer } from './SettingDrawer';
 

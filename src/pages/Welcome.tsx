@@ -74,7 +74,11 @@ const Heading: React.FC<HeadingProps> = ({
   return (
     // @ts-expect-error dynamic tag
     <Tag id={id} className={mergedClass}>
-      <a href={`#${id}`} className="anchor-link">
+      <a
+        href={`#${id}`}
+        className="anchor-link"
+        aria-label={textContent ? `Permalink: ${textContent}` : 'Permalink'}
+      >
         #
       </a>
       {children}

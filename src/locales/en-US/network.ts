@@ -14,4 +14,7 @@ export default {
   'app.error.home': 'Back Home',
   'app.request.offline':
     'Network unavailable. Please check your connection and try again.',
+  'app.request.httpError': 'Request failed (status: {status})',
+  'app.request.noResponse': 'No response from server. Please try again.',
+  'app.request.error': 'Request failed. Please try again.',
 };
