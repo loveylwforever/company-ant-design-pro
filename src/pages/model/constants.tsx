@@ -26,8 +26,7 @@ import type {
   ModelTask,
   TaskIcon,
 } from './data';
-import { FRAMEWORKS, LANGUAGES, LICENSES, MODELS, TASKS } from './data';
-import type { FilterType } from './types';
+import { MODELS } from './data';
 
 export const TASK_ICONS: Record<TaskIcon, React.ReactNode> = {
   edit: <EditOutlined />,
@@ -79,39 +78,3 @@ export const LANGUAGE_COUNTS = countBy<ModelLanguage>(
 );
 export const LICENSE_COUNTS = countBy<ModelLicense>((model) => model.license);
 export const ORG_COUNTS = countBy<string>((model) => model.orgId);
-
-const FILTER_TYPES: FilterType[] = [
-  'home',
-  'task',
-  'library',
-  'language',
-  'license',
-  'org',
-];
-
-export const isFilterType = (value: string): value is FilterType =>
-  FILTER_TYPES.includes(value as FilterType);
-
-export const isValidFilterValue = (
-  type: FilterType,
-  value: string,
-): boolean => {
-  if (!value) return false;
-
-  switch (type) {
-    case 'home':
-      return value === 'home';
-    case 'org':
-      return true;
-    case 'task':
-      return (TASKS as readonly string[]).includes(value);
-    case 'library':
-      return (FRAMEWORKS as readonly string[]).includes(value);
-    case 'language':
-      return (LANGUAGES as readonly string[]).includes(value);
-    case 'license':
-      return (LICENSES as readonly string[]).includes(value);
-  }
-
-  return false;
-};

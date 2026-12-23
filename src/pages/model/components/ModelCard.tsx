@@ -40,7 +40,17 @@ const ModelCard: React.FC<ModelCardProps> = ({
       className={styles.card}
       classNames={{ body: styles.cardBody }}
       hoverable={false}
+      role="button"
+      tabIndex={0}
+      aria-label={model.name}
       onClick={() => onOpen(model)}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onOpen(model);
+        }
+      }}
     >
       <div className={styles.cardHead}>
         <div
@@ -66,54 +76,59 @@ const ModelCard: React.FC<ModelCardProps> = ({
                 background: org?.color ?? token.colorPrimary,
                 fontSize: 8,
                 lineHeight: '16px',
+                flexShrink: 0,
               }}
             >
               {org?.shortName ?? '?'}
             </Avatar>
-            {org?.name ?? model.orgId}
+            <span className={styles.cardOrgName}>
+              {org?.name ?? model.orgId}
+            </span>
           </div>
         </div>
         <StatusBadge status={model.status} locale={locale} />
       </div>
 
-      <Paragraph className={styles.cardDesc} ellipsis={{ rows: 2 }}>
-        {model.description}
-      </Paragraph>
+      <div className={styles.cardMain}>
+        <Paragraph className={styles.cardDesc} ellipsis={{ rows: 2 }}>
+          {model.description[locale]}
+        </Paragraph>
 
-      <div className={styles.tagRow}>
-        <Tag color={task.color} className={styles.metaTag} variant="filled">
-          {task[locale]}
-        </Tag>
-        <Tag className={styles.metaTag} variant="outlined">
-          {model.params}
-        </Tag>
-        <Tag className={styles.metaTag} variant="outlined">
-          {model.framework}
-        </Tag>
-        <Tag
-          className={styles.metaTag}
-          variant="outlined"
-          icon={LANGUAGE_ICONS[LANGUAGE_LABELS[model.language].icon]}
-        >
-          {LANGUAGE_LABELS[model.language][locale]}
-        </Tag>
-        <Tooltip
-          title={`${locale === 'zh' ? '许可证' : 'License'}: ${model.licenseLabel}`}
-        >
+        <div className={styles.tagRow}>
+          <Tag color={task.color} className={styles.metaTag} variant="filled">
+            {task[locale]}
+          </Tag>
+          <Tag className={styles.metaTag} variant="outlined">
+            {model.params}
+          </Tag>
+          <Tag className={styles.metaTag} variant="outlined">
+            {model.framework}
+          </Tag>
           <Tag
             className={styles.metaTag}
             variant="outlined"
-            style={{
-              maxWidth: 92,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              marginInlineEnd: 0,
-            }}
+            icon={LANGUAGE_ICONS[LANGUAGE_LABELS[model.language].icon]}
           >
-            {model.licenseLabel}
+            {LANGUAGE_LABELS[model.language][locale]}
           </Tag>
-        </Tooltip>
+          <Tooltip
+            title={`${locale === 'zh' ? '许可证' : 'License'}: ${model.licenseLabel}`}
+          >
+            <Tag
+              className={styles.metaTag}
+              variant="outlined"
+              style={{
+                maxWidth: 92,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                marginInlineEnd: 0,
+              }}
+            >
+              {model.licenseLabel}
+            </Tag>
+          </Tooltip>
+        </div>
       </div>
 
       <div className={styles.cardFooter}>
@@ -139,6 +154,7 @@ const ModelCard: React.FC<ModelCardProps> = ({
             onLike(model.id);
           }}
           aria-label={locale === 'zh' ? '收藏模型' : 'Like model'}
+          aria-pressed={liked}
         >
           {formatCount(model.likes + (liked ? 1 : 0))}
         </Button>

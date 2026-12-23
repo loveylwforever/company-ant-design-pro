@@ -1,16 +1,18 @@
-import { Button, Card, Drawer, Space, Typography, theme } from 'antd';
+import { Button, Card, Drawer, Space, Tooltip, Typography, theme } from 'antd';
 import React from 'react';
+import { feedback } from '@/components/FeedbackBridge';
 import { formatCount } from '../constants';
 import type { ModelItem } from '../data';
 import { getOrg, LANGUAGE_LABELS, STATUS_LABELS, TASK_LABELS } from '../data';
 import { useStyles } from '../style';
 import type { Locale, Translate } from '../types';
-import StatusBadge from './StatusBadge';
+import StatusBadge, { getStatusColors } from './StatusBadge';
 
 const { Paragraph, Text } = Typography;
 
 interface ModelDetailDrawerProps {
   model: ModelItem | null;
+  liked: boolean;
   locale: Locale;
   translate: Translate;
   onClose: () => void;
@@ -18,6 +20,7 @@ interface ModelDetailDrawerProps {
 
 const ModelDetailDrawer: React.FC<ModelDetailDrawerProps> = ({
   model,
+  liked,
   locale,
   translate,
   onClose,
@@ -27,6 +30,21 @@ const ModelDetailDrawer: React.FC<ModelDetailDrawerProps> = ({
   const task = model ? TASK_LABELS[model.task] : null;
   const status = model ? STATUS_LABELS[model.status] : null;
   const orgName = model ? (getOrg(model.orgId)?.name ?? model.orgId) : '';
+  const statusColors = model ? getStatusColors(model.status, token) : null;
+
+  const handleUse = async () => {
+    if (!model) return;
+    try {
+      await navigator.clipboard?.writeText(model.id);
+    } catch {
+      // 剪贴板不可用时仍然提示模型 ID，方便手动复制
+    }
+    feedback.success(
+      translate('pages.model.detail.useSuccess', 'Model ID copied: {id}', {
+        id: model.id,
+      }),
+    );
+  };
 
   return (
     <Drawer
@@ -53,7 +71,7 @@ const ModelDetailDrawer: React.FC<ModelDetailDrawerProps> = ({
         ) : null
       }
     >
-      {model && task && status && (
+      {model && task && status && statusColors && (
         <>
           <div className={styles.detailSection}>
             <span className={styles.detailLabel}>
@@ -62,8 +80,8 @@ const ModelDetailDrawer: React.FC<ModelDetailDrawerProps> = ({
             <div
               className={styles.statusDetail}
               style={{
-                backgroundColor: status.bg,
-                border: `1px solid ${status.border}`,
+                backgroundColor: statusColors.bg,
+                border: `1px solid ${statusColors.border}`,
               }}
             >
               <StatusBadge
@@ -82,7 +100,7 @@ const ModelDetailDrawer: React.FC<ModelDetailDrawerProps> = ({
               {translate('pages.model.detail.desc', '简介')}
             </span>
             <Paragraph className={styles.detailDesc}>
-              {model.description}
+              {model.description[locale]}
             </Paragraph>
           </div>
 
@@ -157,7 +175,7 @@ const ModelDetailDrawer: React.FC<ModelDetailDrawerProps> = ({
                     fontWeight: 700,
                   }}
                 >
-                  {formatCount(model.likes)}
+                  {formatCount(model.likes + (liked ? 1 : 0))}
                 </div>
                 <Text type="secondary">
                   {translate('pages.model.sort.likes', '收藏')}
@@ -167,9 +185,27 @@ const ModelDetailDrawer: React.FC<ModelDetailDrawerProps> = ({
           </div>
 
           <div className={styles.detailSection}>
-            <Button type="primary" block>
-              {translate('pages.model.detail.use', '使用此模型')}
-            </Button>
+            <Tooltip
+              title={
+                model.status === 'online'
+                  ? undefined
+                  : translate(
+                      'pages.model.detail.unavailable',
+                      '该模型当前不可用',
+                    )
+              }
+            >
+              <span style={{ display: 'block' }}>
+                <Button
+                  type="primary"
+                  block
+                  disabled={model.status !== 'online'}
+                  onClick={handleUse}
+                >
+                  {translate('pages.model.detail.use', '使用此模型')}
+                </Button>
+              </span>
+            </Tooltip>
           </div>
         </>
       )}

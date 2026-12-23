@@ -40,7 +40,7 @@ export interface ModelItem {
   id: string;
   name: string;
   orgId: string;
-  description: string;
+  description: { zh: string; en: string };
   task: ModelTask;
   params: string;
   framework: ModelFramework;
@@ -124,9 +124,6 @@ export const STATUS_LABELS: Record<
   {
     zh: string;
     en: string;
-    tagColor: string;
-    bg: string;
-    border: string;
     zhDesc: string;
     enDesc: string;
   }
@@ -134,36 +131,24 @@ export const STATUS_LABELS: Record<
   online: {
     zh: '已上线',
     en: 'Online',
-    tagColor: 'green',
-    bg: '#f6ffed',
-    border: '#b7eb8f',
     zhDesc: '服务正常运行，可直接使用',
     enDesc: 'Running normally and ready to use',
   },
   training: {
     zh: '训练中',
     en: 'Training',
-    tagColor: 'blue',
-    bg: '#e6f4ff',
-    border: '#91caff',
     zhDesc: '模型正在训练，暂不可用',
     enDesc: 'Model is training and not yet available',
   },
   maintenance: {
     zh: '维护中',
     en: 'Maintenance',
-    tagColor: 'orange',
-    bg: '#fff7e6',
-    border: '#ffd591',
     zhDesc: '服务维护升级中，稍后恢复',
     enDesc: 'Under maintenance, will be back soon',
   },
   offline: {
     zh: '已下线',
     en: 'Offline',
-    tagColor: 'default',
-    bg: '#f5f5f5',
-    border: '#d9d9d9',
     zhDesc: '已停止服务，不再维护',
     enDesc: 'Service stopped and no longer maintained',
   },
@@ -212,8 +197,10 @@ export const MODELS: ModelItem[] = [
     id: 'qwen2p5-72b',
     name: 'Qwen2.5-72B-Instruct',
     orgId: 'qwen',
-    description:
-      '通义千问新一代大语言模型，在推理、数学与多语言能力上表现卓越，支持 128K 长上下文。',
+    description: {
+      zh: '通义千问新一代大语言模型，在推理、数学与多语言能力上表现卓越，支持 128K 长上下文。',
+      en: 'Next-generation Qwen LLM with strong reasoning, math and multilingual capabilities, supporting a 128K context window.',
+    },
     task: 'conversational',
     params: '72B',
     framework: 'Transformers',
@@ -231,8 +218,10 @@ export const MODELS: ModelItem[] = [
     id: 'deepseek-v3',
     name: 'DeepSeek-V3',
     orgId: 'deepseek',
-    description:
-      '采用 MoE 架构的旗舰模型，671B 总参数激活 37B，在代码与数学推理任务上达到开源领先水平。',
+    description: {
+      zh: '采用 MoE 架构的旗舰模型，671B 总参数激活 37B，在代码与数学推理任务上达到开源领先水平。',
+      en: 'Flagship MoE model with 671B total and 37B active parameters, reaching leading open-source results on code and math reasoning.',
+    },
     task: 'code',
     params: '671B',
     framework: 'PyTorch',
@@ -250,8 +239,10 @@ export const MODELS: ModelItem[] = [
     id: 'llama-3p1-405b',
     name: 'Llama-3.1-405B',
     orgId: 'meta',
-    description:
-      'Meta 开源的最大规模语言模型，支持 128K 上下文窗口，适用于复杂推理与长文本理解。',
+    description: {
+      zh: 'Meta 开源的最大规模语言模型，支持 128K 上下文窗口，适用于复杂推理与长文本理解。',
+      en: 'The largest open-source language model from Meta, with a 128K context window for complex reasoning and long-document understanding.',
+    },
     task: 'text-generation',
     params: '405B',
     framework: 'Safetensors',
@@ -269,8 +260,10 @@ export const MODELS: ModelItem[] = [
     id: 'mistral-7b',
     name: 'Mistral-7B-Instruct-v0.3',
     orgId: 'mistral',
-    description:
-      '轻量高效的指令微调模型，以更小的参数规模实现出色的推理速度，适合边缘部署。',
+    description: {
+      zh: '轻量高效的指令微调模型，以更小的参数规模实现出色的推理速度，适合边缘部署。',
+      en: 'Lightweight instruction-tuned model delivering strong inference speed at smaller scale, ideal for edge deployment.',
+    },
     task: 'text-generation',
     params: '7B',
     framework: 'GGUF',
@@ -288,8 +281,10 @@ export const MODELS: ModelItem[] = [
     id: 'chatglm4-9b',
     name: 'ChatGLM4-9B',
     orgId: 'zhipu',
-    description:
-      '智谱 AI 开源的中等规模对话模型，中英双语能力均衡，支持工具调用与 Agent 场景。',
+    description: {
+      zh: '智谱 AI 开源的中等规模对话模型，中英双语能力均衡，支持工具调用与 Agent 场景。',
+      en: 'Open-source mid-size chat model from Zhipu AI with balanced Chinese-English ability, supporting tool calls and agent scenarios.',
+    },
     task: 'conversational',
     params: '9B',
     framework: 'Transformers',
@@ -307,8 +302,10 @@ export const MODELS: ModelItem[] = [
     id: 'sd35-large',
     name: 'Stable Diffusion 3.5 Large',
     orgId: 'stability',
-    description:
-      '新一代文生图模型，显著提升排版质量与文字渲染能力，支持复杂提示词理解。',
+    description: {
+      zh: '新一代文生图模型，显著提升排版质量与文字渲染能力，支持复杂提示词理解。',
+      en: 'Next-generation text-to-image model with significantly improved typography and text rendering, supporting complex prompt understanding.',
+    },
     task: 'image',
     params: '8B',
     framework: 'PyTorch',
@@ -326,8 +323,10 @@ export const MODELS: ModelItem[] = [
     id: 'whisper-large-v3',
     name: 'Whisper-Large-v3',
     orgId: 'openai',
-    description:
-      '鲁棒的多语言语音识别与翻译模型，支持 99 种语言，在嘈杂环境下仍保持稳定表现。',
+    description: {
+      zh: '鲁棒的多语言语音识别与翻译模型，支持 99 种语言，在嘈杂环境下仍保持稳定表现。',
+      en: 'Robust multilingual speech recognition and translation model covering 99 languages, staying reliable even in noisy environments.',
+    },
     task: 'speech',
     params: '1.55B',
     framework: 'Transformers',
@@ -345,8 +344,10 @@ export const MODELS: ModelItem[] = [
     id: 'bge-m3',
     name: 'BGE-M3',
     orgId: 'baai',
-    description:
-      '多功能文本嵌入模型，同时支持稠密检索、稀疏检索与多向量检索，覆盖 100+ 语言。',
+    description: {
+      zh: '多功能文本嵌入模型，同时支持稠密检索、稀疏检索与多向量检索，覆盖 100+ 语言。',
+      en: 'Multi-functional text embedding model supporting dense, sparse and multi-vector retrieval across 100+ languages.',
+    },
     task: 'embedding',
     params: '568M',
     framework: 'Transformers',
@@ -364,8 +365,10 @@ export const MODELS: ModelItem[] = [
     id: 'yolov11',
     name: 'YOLOv11',
     orgId: 'ultralytics',
-    description:
-      '最新一代实时目标检测模型，在精度与速度间取得更好平衡，支持检测、分割与姿态估计。',
+    description: {
+      zh: '最新一代实时目标检测模型，在精度与速度间取得更好平衡，支持检测、分割与姿态估计。',
+      en: 'Latest real-time object detection model with a better accuracy-speed trade-off, supporting detection, segmentation and pose estimation.',
+    },
     task: 'detection',
     params: '12M',
     framework: 'ONNX',
@@ -383,8 +386,10 @@ export const MODELS: ModelItem[] = [
     id: 'gemma-2-27b',
     name: 'Gemma-2-27B',
     orgId: 'google',
-    description:
-      'Google 轻量级开放模型，基于 Gemini 研究成果构建，擅长推理与内容生成任务。',
+    description: {
+      zh: 'Google 轻量级开放模型，基于 Gemini 研究成果构建，擅长推理与内容生成任务。',
+      en: 'Lightweight open model from Google built on Gemini research, strong at reasoning and content generation tasks.',
+    },
     task: 'text-generation',
     params: '27B',
     framework: 'Safetensors',
@@ -402,8 +407,10 @@ export const MODELS: ModelItem[] = [
     id: 'internvl2-8b',
     name: 'InternVL2-8B',
     orgId: 'shail',
-    description:
-      '开源视觉语言大模型，在图表理解、文档 OCR 与视觉推理基准上表现优异。',
+    description: {
+      zh: '开源视觉语言大模型，在图表理解、文档 OCR 与视觉推理基准上表现优异。',
+      en: 'Open-source vision-language model excelling on chart understanding, document OCR and visual reasoning benchmarks.',
+    },
     task: 'multimodal',
     params: '8B',
     framework: 'PyTorch',
@@ -421,8 +428,10 @@ export const MODELS: ModelItem[] = [
     id: 'phi-4-mini',
     name: 'Phi-4-mini-instruct',
     orgId: 'microsoft',
-    description:
-      '微软小型语言模型，参数仅 3.8B 却具备出色的数学推理能力，适合本地运行。',
+    description: {
+      zh: '微软小型语言模型，参数仅 3.8B 却具备出色的数学推理能力，适合本地运行。',
+      en: 'Compact 3.8B language model from Microsoft with strong math reasoning, suitable for local execution.',
+    },
     task: 'conversational',
     params: '3.8B',
     framework: 'ONNX',
@@ -440,8 +449,10 @@ export const MODELS: ModelItem[] = [
     id: 'codellama-34b',
     name: 'CodeLlama-34B-Instruct',
     orgId: 'meta',
-    description:
-      '面向代码生成与理解的专用模型，支持多种编程语言，具备代码补全与调试能力。',
+    description: {
+      zh: '面向代码生成与理解的专用模型，支持多种编程语言，具备代码补全与调试能力。',
+      en: 'Specialized model for code generation and understanding across multiple programming languages, with code completion and debugging.',
+    },
     task: 'code',
     params: '34B',
     framework: 'PyTorch',
@@ -459,7 +470,10 @@ export const MODELS: ModelItem[] = [
     id: 'qwen2-vl-7b',
     name: 'Qwen2-VL-7B-Instruct',
     orgId: 'qwen',
-    description: '通义千问视觉语言模型，支持图像理解、视频分析与多轮视觉对话。',
+    description: {
+      zh: '通义千问视觉语言模型，支持图像理解、视频分析与多轮视觉对话。',
+      en: 'Qwen vision-language model supporting image understanding, video analysis and multi-turn visual dialogue.',
+    },
     task: 'multimodal',
     params: '7B',
     framework: 'Transformers',
@@ -477,8 +491,10 @@ export const MODELS: ModelItem[] = [
     id: 'baichuan2-13b',
     name: 'Baichuan2-13B-Chat',
     orgId: 'baichuan',
-    description:
-      '百川智能开源对话模型，中文知识问答与逻辑推理能力突出，支持多轮对话。',
+    description: {
+      zh: '百川智能开源对话模型，中文知识问答与逻辑推理能力突出，支持多轮对话。',
+      en: 'Open-source chat model from Baichuan with strong Chinese knowledge QA and logical reasoning, supporting multi-turn dialogue.',
+    },
     task: 'conversational',
     params: '13B',
     framework: 'Transformers',
@@ -496,8 +512,10 @@ export const MODELS: ModelItem[] = [
     id: 'ernie-4-8k',
     name: 'ERNIE-4.0-8K',
     orgId: 'baidu',
-    description:
-      '百度文心大模型，具备强大的中文理解与生成能力，支持知识增强与多任务处理。',
+    description: {
+      zh: '百度文心大模型，具备强大的中文理解与生成能力，支持知识增强与多任务处理。',
+      en: 'ERNIE model from Baidu with strong Chinese understanding and generation, supporting knowledge enhancement and multi-task processing.',
+    },
     task: 'conversational',
     params: 'Unknown',
     framework: 'PaddlePaddle',

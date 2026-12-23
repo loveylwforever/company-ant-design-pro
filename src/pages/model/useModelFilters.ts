@@ -22,7 +22,7 @@ const matchesFilter = (model: ModelItem, filter: ActiveFilter): boolean => {
   return true;
 };
 
-export function useModelFilters() {
+export function useModelFilters(initialPageSize = 12) {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState<ActiveFilter>({
     type: 'home',
@@ -31,7 +31,7 @@ export function useModelFilters() {
   const [sort, setSort] = useState<SortMode>('downloads');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
   const [current, setCurrent] = useState(1);
-  const [pageSize, setPageSize] = useState(12);
+  const [pageSize, setPageSize] = useState(initialPageSize);
 
   useEffect(() => {
     setCurrent(1);
@@ -44,7 +44,7 @@ export function useModelFilters() {
 
       return (
         !keyword ||
-        `${model.name} ${getOrg(model.orgId)?.name ?? ''} ${model.description} ${model.framework}`
+        `${model.name} ${getOrg(model.orgId)?.name ?? ''} ${model.description.zh} ${model.description.en} ${model.framework}`
           .toLowerCase()
           .includes(keyword)
       );

@@ -16,4 +16,8 @@ export interface ActiveFilter {
   value: string;
 }
 
-export type Translate = (id: string, defaultMessage: string) => string;
+export type Translate = (
+  id: string,
+  defaultMessage: string,
+  values?: Record<string, string | number>,
+) => string;
