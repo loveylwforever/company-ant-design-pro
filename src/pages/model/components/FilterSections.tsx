@@ -58,6 +58,7 @@ const FilterSections: React.FC<FilterSectionsProps> = ({
         icon={<TagsOutlined />}
         count={TASKS.length}
         open={isSectionOpen('task')}
+        highlight={active.type === 'task'}
         onToggle={onToggleSection}
       >
         <div className={styles.filterList}>
@@ -92,6 +93,7 @@ const FilterSections: React.FC<FilterSectionsProps> = ({
         icon={<GlobalOutlined />}
         count={LANGUAGES.length}
         open={isSectionOpen('language')}
+        highlight={active.type === 'language'}
         onToggle={onToggleSection}
       >
         <div className={styles.chipGroup}>
@@ -123,6 +125,7 @@ const FilterSections: React.FC<FilterSectionsProps> = ({
         icon={<TeamOutlined />}
         count={ORGS.length}
         open={isSectionOpen('org')}
+        highlight={active.type === 'org'}
         onToggle={onToggleSection}
       >
         <div className={styles.orgGrid}>
@@ -161,6 +164,7 @@ const FilterSections: React.FC<FilterSectionsProps> = ({
         icon={<CodeSandboxOutlined />}
         count={FRAMEWORKS.length}
         open={isSectionOpen('library')}
+        highlight={active.type === 'library'}
         onToggle={onToggleSection}
       >
         <div className={styles.chipGroup}>
@@ -191,6 +195,7 @@ const FilterSections: React.FC<FilterSectionsProps> = ({
         icon={<FileProtectOutlined />}
         count={LICENSES.length}
         open={isSectionOpen('license')}
+        highlight={active.type === 'license'}
         onToggle={onToggleSection}
       >
         <div className={styles.chipGroup}>

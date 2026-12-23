@@ -137,6 +137,7 @@ export default {
   'pages.model.grid.rows': 'Rows',
   'pages.model.grid.preview': '{count} cards per page',
   'pages.model.grid.reset': 'Reset',
+  'pages.model.grid.fit': 'Narrow window: columns reduced from {cols} to {fit}',
   'pages.model.grid.disabled': 'Available in card view',
   'pages.model.view.switchToList': 'Switch to list view',
   'pages.model.view.switchToCard': 'Switch to card view',

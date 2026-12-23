@@ -5,7 +5,8 @@ import {
 } from '@ant-design/icons';
 import type { InputRef } from 'antd';
 import { Input, Tooltip } from 'antd';
-import React, { useEffect, useRef } from 'react';
+import clsx from 'clsx';
+import React, { useEffect, useRef, useState } from 'react';
 import { MODELS } from '../data';
 import { useStyles } from '../style';
 import type { ActiveFilter, FilterType, Locale, Translate } from '../types';
@@ -27,6 +28,11 @@ interface FilterMenuProps {
 
 type PendingFocus = { type: 'search' } | { type: 'section'; key: string };
 
+/* 组卡片之间的固定间距（与 style.ts 中 filterSection 的 margin-top 保持一致） */
+const SECTION_GAP = 12;
+/* 余量均摊到每个间隙的上限：超过则说明分组收起较多，改为整体向上吸附 */
+const MAX_SPREAD_EXTRA = 34;
+
 const FilterMenu: React.FC<FilterMenuProps> = ({
   query,
   active,
@@ -46,6 +52,8 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
   const collapseBtnRef = useRef<HTMLButtonElement>(null);
   const pendingFocusRef = useRef<PendingFocus | null>(null);
   const previousCollapsedRef = useRef(collapsed);
+  // 内容接近满屏时才把余量摊进组间距，收起较多分组时整体吸附到顶部
+  const [spread, setSpread] = useState(true);
 
   const collapseLabel = translate('pages.model.filter.collapse', '收起筛选');
   const searchLabel = translate('pages.model.search', '搜索模型');
@@ -61,6 +69,39 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
       collapseBtnRef.current?.focus();
     }
   }, [collapsed]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || collapsed) return;
+
+    const measure = () => {
+      const sections = Array.from(
+        el.querySelectorAll<HTMLElement>(':scope > section'),
+      );
+      if (sections.length < 2) {
+        setSpread(false);
+        return;
+      }
+      const contentHeight =
+        sections.reduce(
+          (sum, section) => sum + section.getBoundingClientRect().height,
+          0,
+        ) +
+        SECTION_GAP * (sections.length - 1);
+      const perGap = (el.clientHeight - contentHeight) / (sections.length - 1);
+      setSpread(perGap > 2 && perGap <= MAX_SPREAD_EXTRA);
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    for (const section of el.querySelectorAll<HTMLElement>(
+      ':scope > section',
+    )) {
+      observer.observe(section);
+    }
+    return () => observer.disconnect();
+  }, [collapsed, openKeys]);
 
   useEffect(() => {
     if (collapsed || !pendingFocusRef.current) return;
@@ -141,19 +182,36 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
 
         <button
           type="button"
-          className={`${styles.sidebarAllBtn} ${active.type === 'home' ? styles.filterRowActive : ''}`}
+          className={clsx(
+            styles.sidebarAllBtn,
+            active.type === 'home' && styles.filterRowActive,
+          )}
           aria-pressed={active.type === 'home'}
           onClick={() => onActiveChange({ type: 'home', value: 'home' })}
         >
-          <span className={styles.filterRowIcon}>
+          <span
+            className={clsx(
+              styles.sectionIcon,
+              active.type === 'home' && styles.sectionIconActive,
+            )}
+            aria-hidden
+          >
             <AppstoreOutlined />
           </span>
           <span className={styles.filterRowText}>{allLabel}</span>
-          <span className={styles.filterCount}>{MODELS.length}</span>
+          <span className={styles.sectionCount}>{MODELS.length}</span>
         </button>
       </div>
 
-      <div className={styles.sidebarScroll} data-role="scroll" ref={scrollRef}>
+      <div
+        className={clsx(
+          styles.sidebarScroll,
+          spread && styles.sidebarScrollSpread,
+        )}
+        data-role="scroll"
+        data-spread={spread ? 'true' : 'false'}
+        ref={scrollRef}
+      >
         <FilterSections
           active={active}
           openKeys={openKeys}

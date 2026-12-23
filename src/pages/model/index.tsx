@@ -1,7 +1,13 @@
 import { PageContainer } from '@ant-design/pro-components';
 import { useIntl } from '@umijs/max';
 import { Empty, Pagination } from 'antd';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import FilterMenu from './components/FilterMenu';
 import ModelCard from './components/ModelCard';
 import ModelDetailDrawer from './components/ModelDetailDrawer';
@@ -10,6 +16,7 @@ import ModelToolbar from './components/ModelToolbar';
 import type { ModelItem } from './data';
 import { useStyles } from './style';
 import type { Locale, Translate } from './types';
+import { useFitCols } from './useFitCols';
 import { useModelFilters } from './useModelFilters';
 import type { GridLayout, ModelViewMode } from './useModelView';
 import { useModelView } from './useModelView';
@@ -35,19 +42,31 @@ const ModelManagement: React.FC = () => {
     listPageSize,
     setListPageSize,
   } = useModelView();
-  const filters = useModelFilters(
-    view === 'card' ? grid.cols * grid.rows : listPageSize,
+  // 卡片区实际可用宽度决定真正能排多少列，窄屏时自动降列
+  const contentRef = useRef<HTMLElement>(null);
+  const fitCols = useFitCols(contentRef);
+  const gridCols = Math.min(grid.cols, fitCols);
+  const gridPageSize = useMemo(
+    () => (view === 'card' ? gridCols * grid.rows : listPageSize),
+    [view, gridCols, grid.rows, listPageSize],
   );
+
+  const filters = useModelFilters(gridPageSize);
   const { setPageSize: setFilterPageSize, setCurrent: setFilterCurrent } =
     filters;
 
   useEffect(() => {
-    setFilterPageSize(view === 'card' ? grid.cols * grid.rows : listPageSize);
-  }, [view, grid.cols, grid.rows, listPageSize, setFilterPageSize]);
+    setFilterPageSize(gridPageSize);
+  }, [gridPageSize, setFilterPageSize]);
 
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<ModelItem | null>(null);
-  const [openKeys, setOpenKeys] = useState<string[]>(['task', 'language']);
+  const [openKeys, setOpenKeys] = useState<string[]>([
+    'task',
+    'language',
+    'library',
+    'license',
+  ]);
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     try {
@@ -122,7 +141,7 @@ const ModelManagement: React.FC = () => {
           />
         </aside>
 
-        <main className={styles.content}>
+        <main className={styles.content} ref={contentRef}>
           <ModelToolbar
             total={filters.filtered.length}
             active={filters.active}
@@ -131,6 +150,7 @@ const ModelManagement: React.FC = () => {
             sortOrder={filters.sortOrder}
             view={view}
             grid={grid}
+            fitCols={fitCols}
             locale={locale}
             translate={translate}
             onSortChange={filters.setSort}
@@ -150,7 +170,7 @@ const ModelManagement: React.FC = () => {
                   className={styles.cardGrid}
                   style={
                     {
-                      '--grid-cols': grid.cols,
+                      '--grid-cols': gridCols,
                       '--grid-rows': grid.rows,
                     } as React.CSSProperties
                   }

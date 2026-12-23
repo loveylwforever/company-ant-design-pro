@@ -1,4 +1,5 @@
 import { RightOutlined } from '@ant-design/icons';
+import clsx from 'clsx';
 import React from 'react';
 import { useStyles } from '../style';
 
@@ -8,6 +9,7 @@ interface FilterSectionProps {
   icon: React.ReactNode;
   count: number;
   open: boolean;
+  highlight?: boolean;
   onToggle: (key: string) => void;
   children: React.ReactNode;
 }
@@ -18,13 +20,20 @@ const FilterSection: React.FC<FilterSectionProps> = ({
   icon,
   count,
   open,
+  highlight = false,
   onToggle,
   children,
 }) => {
   const { styles } = useStyles();
 
   return (
-    <section className={styles.filterSection} data-section={sectionKey}>
+    <section
+      className={clsx(
+        styles.filterSection,
+        highlight && styles.filterSectionActive,
+      )}
+      data-section={sectionKey}
+    >
       <button
         type="button"
         className={styles.sectionToggle}
@@ -32,13 +41,24 @@ const FilterSection: React.FC<FilterSectionProps> = ({
         onClick={() => onToggle(sectionKey)}
       >
         <span className={styles.sectionToggleLeft}>
-          {icon}
+          <span
+            className={clsx(
+              styles.sectionIcon,
+              highlight && styles.sectionIconActive,
+            )}
+            aria-hidden
+          >
+            {icon}
+          </span>
           <span>{title}</span>
         </span>
         <span className={styles.sectionToggleRight}>
-          <span>{count}</span>
+          <span className={styles.sectionCount}>{count}</span>
           <RightOutlined
-            className={`${styles.sectionArrow} ${open ? styles.sectionArrowOpen : ''}`}
+            className={clsx(
+              styles.sectionArrow,
+              open && styles.sectionArrowOpen,
+            )}
           />
         </span>
       </button>

@@ -17,6 +17,7 @@ import {
 interface ViewControlsProps {
   view: ModelViewMode;
   grid: GridLayout;
+  fitCols: number;
   translate: Translate;
   onGridChange: (grid: GridLayout) => void;
   onGridReset: () => void;
@@ -32,6 +33,7 @@ const toNumber = (value: number | string | null): number | null => {
 const ViewControls: React.FC<ViewControlsProps> = ({
   view,
   grid,
+  fitCols,
   translate,
   onGridChange,
   onGridReset,
@@ -57,6 +59,10 @@ const ViewControls: React.FC<ViewControlsProps> = ({
   );
 
   const isList = view === 'list';
+  // 窄屏时按可用宽度降列，界面展示的是真正生效的列数
+  const effectiveCols = Math.max(1, Math.min(grid.cols, fitCols));
+  const isNarrow = effectiveCols < grid.cols;
+  const effectiveCount = effectiveCols * grid.rows;
   const isDefaultGrid =
     grid.cols === DEFAULT_GRID_LAYOUT.cols &&
     grid.rows === DEFAULT_GRID_LAYOUT.rows;
@@ -73,8 +79,9 @@ const ViewControls: React.FC<ViewControlsProps> = ({
     onGridChange(normalizeGrid({ ...grid, rows }));
   };
 
+  // 预览跟随实际生效的列数，所见即所得
   const previewCells = Array.from(
-    { length: grid.cols * grid.rows },
+    { length: effectiveCount },
     (_, index) => index,
   );
 
@@ -87,7 +94,7 @@ const ViewControls: React.FC<ViewControlsProps> = ({
       aria-haspopup="dialog"
       aria-expanded={isList ? undefined : open}
     >
-      {grid.cols} × {grid.rows}
+      {effectiveCols} × {grid.rows}
     </Button>
   );
 
@@ -111,7 +118,7 @@ const ViewControls: React.FC<ViewControlsProps> = ({
               <div className={styles.gridPanelHead}>
                 <span className={styles.gridPanelTitle}>{gridLabel}</span>
                 <span className={styles.gridPanelValue}>
-                  {grid.cols} × {grid.rows}
+                  {effectiveCols} × {grid.rows}
                 </span>
               </div>
 
@@ -144,7 +151,7 @@ const ViewControls: React.FC<ViewControlsProps> = ({
               <div
                 className={styles.gridPreview}
                 style={{
-                  gridTemplateColumns: `repeat(${grid.cols}, 1fr)`,
+                  gridTemplateColumns: `repeat(${effectiveCols}, 1fr)`,
                   gridTemplateRows: `repeat(${grid.rows}, 1fr)`,
                 }}
                 aria-hidden="true"
@@ -154,10 +161,20 @@ const ViewControls: React.FC<ViewControlsProps> = ({
                 ))}
               </div>
 
+              {isNarrow && (
+                <div className={styles.gridFitHint}>
+                  {translate(
+                    'pages.model.grid.fit',
+                    '窗口较窄，已按可用宽度从 {cols} 列降为 {fit} 列',
+                    { cols: grid.cols, fit: effectiveCols },
+                  )}
+                </div>
+              )}
+
               <div className={styles.gridPanelFoot}>
                 <span className={styles.gridHint}>
                   {translate('pages.model.grid.preview', '每页 {count} 张', {
-                    count: grid.cols * grid.rows,
+                    count: effectiveCount,
                   })}
                 </span>
                 <Button

@@ -27,6 +27,7 @@ interface ModelToolbarProps {
   sortOrder: SortOrder;
   view: ModelViewMode;
   grid: GridLayout;
+  fitCols: number;
   locale: Locale;
   translate: Translate;
   onSortChange: (sort: SortMode) => void;
@@ -66,6 +67,7 @@ const ModelToolbar: React.FC<ModelToolbarProps> = ({
   sortOrder,
   view,
   grid,
+  fitCols,
   locale,
   translate,
   onSortChange,
@@ -156,6 +158,7 @@ const ModelToolbar: React.FC<ModelToolbarProps> = ({
         <ViewControls
           view={view}
           grid={grid}
+          fitCols={fitCols}
           translate={translate}
           onGridChange={onGridChange}
           onGridReset={onGridReset}

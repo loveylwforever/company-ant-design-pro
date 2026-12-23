@@ -132,6 +132,7 @@ export default {
   'pages.model.grid.rows': '行数',
   'pages.model.grid.preview': '每页 {count} 张卡片',
   'pages.model.grid.reset': '恢复默认',
+  'pages.model.grid.fit': '窗口较窄，已按可用宽度从 {cols} 列降为 {fit} 列',
   'pages.model.grid.disabled': '切换到卡片视图后可用',
   'pages.model.view.switchToList': '切换为列表视图',
   'pages.model.view.switchToCard': '切换为卡片视图',

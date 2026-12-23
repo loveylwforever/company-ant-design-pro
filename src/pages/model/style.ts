@@ -48,7 +48,7 @@ export const useStyles = createStyles(({ token, css }) => ({
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: 236px minmax(0, 1fr);
+    grid-template-columns: 252px minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     column-gap: 12px;
     transition: grid-template-columns 0.24s cubic-bezier(0.2, 0, 0, 1);
@@ -80,9 +80,12 @@ export const useStyles = createStyles(({ token, css }) => ({
     flex-direction: column;
     min-height: 0;
     overflow: hidden;
-    background: ${token.colorBgContainer};
+    /* 明色：布局底色上叠一层淡黑压深，与白色卡片形成层次；暗色下保持纯黑不变 */
+    background:
+      linear-gradient(rgba(0, 0, 0, 0.045), rgba(0, 0, 0, 0.045)),
+      ${token.colorBgLayout};
     border: 1px solid ${token.colorBorderSecondary};
-    border-radius: 12px;
+    border-radius: 14px;
 
     &[data-collapsed='true'] {
       & > [data-role='header'],
@@ -99,7 +102,7 @@ export const useStyles = createStyles(({ token, css }) => ({
       grid-column: auto;
       grid-row: auto;
       width: 100%;
-      max-height: 360px;
+      max-height: 420px;
 
       &[data-collapsed='true'] {
         & > [data-role='header'] {
@@ -120,8 +123,8 @@ export const useStyles = createStyles(({ token, css }) => ({
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 10px 10px 8px;
-    border-bottom: 1px solid ${token.colorBorderSecondary};
+    /* 头部下方只留一个与组间距同量级的空隙，不再额外画分隔线 */
+    padding: 12px 12px 6px;
   `,
   sidebarHeaderTop: css`
     display: flex;
@@ -134,6 +137,9 @@ export const useStyles = createStyles(({ token, css }) => ({
 
     & .ant-input-affix-wrapper {
       width: 100%;
+      background: ${token.colorBgContainer};
+      border-color: ${token.colorBorderSecondary};
+      border-radius: 9px;
     }
   `,
   collapseBtn: css`
@@ -145,15 +151,16 @@ export const useStyles = createStyles(({ token, css }) => ({
     height: 32px;
     color: ${token.colorTextTertiary};
     font-size: 14px;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 8px;
+    background: ${token.colorBgContainer};
+    border: 1px solid ${token.colorBorderSecondary};
+    border-radius: 9px;
     cursor: pointer;
-    transition: background 0.16s, color 0.16s;
+    transition: background 0.16s, color 0.16s, border-color 0.16s;
 
     &:hover {
       color: ${token.colorText};
       background: ${token.colorFillTertiary};
+      border-color: ${token.colorBorder};
     }
 
     &:focus-visible {
@@ -188,15 +195,16 @@ export const useStyles = createStyles(({ token, css }) => ({
     height: 34px;
     color: ${token.colorTextSecondary};
     font-size: 15px;
-    background: transparent;
-    border: 1px solid transparent;
+    background: ${token.colorBgContainer};
+    border: 1px solid ${token.colorBorderSecondary};
     border-radius: 9px;
     cursor: pointer;
     transition: background 0.16s, border-color 0.16s, color 0.16s;
 
     &:hover {
       color: ${token.colorText};
-      background: ${token.colorFillTertiary};
+      background: ${token.colorFillQuaternary};
+      border-color: ${token.colorPrimaryBorder};
     }
 
     &:focus-visible {
@@ -218,19 +226,23 @@ export const useStyles = createStyles(({ token, css }) => ({
   `,
   sidebarScroll: css`
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    /* 默认向上吸附：内容不足一屏时堆在顶部，组间保持 12px 固定间距 */
+    justify-content: flex-start;
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 8px 10px 10px;
+    padding: 6px 12px 12px;
 
     scrollbar-width: thin;
     scrollbar-color: ${token.colorBorder} transparent;
 
     &::-webkit-scrollbar {
-      width: 5px;
+      width: 6px;
     }
     &::-webkit-scrollbar-track {
-      margin-block: 8px;
+      margin-block: 10px;
       background: transparent;
     }
     &::-webkit-scrollbar-thumb {
@@ -241,71 +253,117 @@ export const useStyles = createStyles(({ token, css }) => ({
       background: ${token.colorTextQuaternary};
     }
   `,
+  sidebarScrollSpread: css`
+    /* 内容与容器高度接近时，把余量均摊到组间距，避免底部出现大块留白 */
+    justify-content: space-between;
+  `,
   sidebarAllBtn: css`
     display: flex;
     align-items: center;
     gap: 8px;
     width: 100%;
-    height: 30px;
-    padding: 0 9px;
+    height: 38px;
+    padding: 0 10px;
     color: ${token.colorText};
-    font-size: 13px;
-    font-weight: 500;
+    font-size: 13.5px;
+    font-weight: 600;
     text-align: left;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 8px;
+    background: ${token.colorBgContainer};
+    border: 1px solid ${token.colorBorderSecondary};
+    border-radius: 11px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     cursor: pointer;
     transition: background 0.16s, border-color 0.16s, color 0.16s;
 
     &:hover {
-      background: ${token.colorFillTertiary};
+      border-color: ${token.colorPrimaryBorder};
+      background: ${token.colorBgContainer};
     }
   `,
   filterSection: css`
+    flex-shrink: 0;
+    padding: 9px;
+    background: ${token.colorBgContainer};
+    border: 1px solid ${token.colorBorderSecondary};
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.16s, box-shadow 0.16s;
+
     & + & {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed ${token.colorBorderSecondary};
+      margin-top: 12px;
     }
+  `,
+  filterSectionActive: css`
+    border-color: ${token.colorPrimaryBorder};
+    box-shadow: 0 0 0 1px ${token.colorPrimaryBorder};
   `,
   sectionToggle: css`
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    padding: 3px 4px;
-    margin-bottom: 4px;
-    color: ${token.colorTextTertiary};
-    font-size: 11px;
+    height: 32px;
+    padding: 0 7px;
+    color: ${token.colorText};
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     background: transparent;
     border: 0;
-    border-radius: 6px;
+    border-radius: 8px;
     cursor: pointer;
     transition: color 0.16s, background 0.16s;
 
     &:hover {
-      color: ${token.colorTextSecondary};
       background: ${token.colorFillQuaternary};
+    }
+
+    &:focus-visible {
+      outline: 2px solid ${token.colorPrimary};
+      outline-offset: 1px;
     }
   `,
   sectionToggleLeft: css`
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
+  `,
+  sectionIcon: css`
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    color: ${token.colorTextSecondary};
+    font-size: 11px;
+    background: ${token.colorFillSecondary};
+    border-radius: 6px;
+  `,
+  sectionIconActive: css`
+    color: ${token.colorPrimary};
+    background: ${token.colorPrimaryBg};
   `,
   sectionToggleRight: css`
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
+  `,
+  sectionCount: css`
+    min-width: 18px;
+    padding: 0 5px;
+    color: ${token.colorTextTertiary};
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 16px;
+    text-align: center;
     font-variant-numeric: tabular-nums;
+    background: ${token.colorFillSecondary};
+    border-radius: 999px;
   `,
   sectionArrow: css`
+    color: ${token.colorTextQuaternary};
     font-size: 9px;
-    transition: transform 0.18s ease;
+    transition: transform 0.18s ease, color 0.16s;
   `,
   sectionArrowOpen: css`
     transform: rotate(90deg);
@@ -314,26 +372,32 @@ export const useStyles = createStyles(({ token, css }) => ({
     display: flex;
     flex-direction: column;
     gap: 2px;
+    margin-top: 4px;
   `,
   filterRow: css`
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     width: 100%;
-    height: 27px;
+    height: 33px;
     padding: 0 8px;
     color: ${token.colorTextSecondary};
-    font-size: 12.5px;
+    font-size: 13px;
     text-align: left;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 7px;
+    border-radius: 8px;
     cursor: pointer;
     transition: background 0.16s, color 0.16s, border-color 0.16s;
 
     &:hover {
       color: ${token.colorText};
-      background: ${token.colorFillTertiary};
+      background: ${token.colorFillQuaternary};
+    }
+
+    &:focus-visible {
+      outline: 2px solid ${token.colorPrimary};
+      outline-offset: -2px;
     }
   `,
   filterRowActive: css`
@@ -347,8 +411,8 @@ export const useStyles = createStyles(({ token, css }) => ({
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 14px;
-    font-size: 13px;
+    width: 16px;
+    font-size: 14px;
   `,
   filterRowText: css`
     flex: 1;
@@ -360,7 +424,7 @@ export const useStyles = createStyles(({ token, css }) => ({
   filterCount: css`
     flex-shrink: 0;
     color: ${token.colorTextTertiary};
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
   `,
@@ -368,18 +432,19 @@ export const useStyles = createStyles(({ token, css }) => ({
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
+    margin-top: 4px;
   `,
   filterChip: css`
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    height: 24px;
-    padding: 0 7px;
+    gap: 3px;
+    height: 28px;
+    padding: 0 6px;
     color: ${token.colorTextSecondary};
-    font-size: 11px;
+    font-size: 11.5px;
     background: ${token.colorFillQuaternary};
     border: 1px solid ${token.colorBorderSecondary};
-    border-radius: 999px;
+    border-radius: 8px;
     cursor: pointer;
     transition: background 0.16s, border-color 0.16s, color 0.16s;
 
@@ -387,6 +452,11 @@ export const useStyles = createStyles(({ token, css }) => ({
       color: ${token.colorText};
       border-color: ${token.colorBorder};
       background: ${token.colorFillTertiary};
+    }
+
+    &:focus-visible {
+      outline: 2px solid ${token.colorPrimary};
+      outline-offset: 1px;
     }
   `,
   filterChipActive: css`
@@ -400,37 +470,44 @@ export const useStyles = createStyles(({ token, css }) => ({
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
     color: ${token.colorTextLightSolid};
-    font-size: 8.5px;
+    font-size: 9.5px;
     font-weight: 700;
-    border-radius: 4px;
+    border-radius: 6px;
   `,
   orgGrid: css`
     display: flex;
     flex-direction: column;
     gap: 2px;
+    margin-top: 4px;
   `,
   orgCell: css`
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     width: 100%;
     min-width: 0;
-    height: 27px;
+    height: 33px;
     padding: 0 8px;
     color: ${token.colorTextSecondary};
+    font-size: 13px;
     text-align: left;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 7px;
+    border-radius: 8px;
     cursor: pointer;
     transition: background 0.16s, color 0.16s, border-color 0.16s;
 
     &:hover {
       color: ${token.colorText};
-      background: ${token.colorFillTertiary};
+      background: ${token.colorFillQuaternary};
+    }
+
+    &:focus-visible {
+      outline: 2px solid ${token.colorPrimary};
+      outline-offset: -2px;
     }
   `,
   orgActive: css`
@@ -449,7 +526,7 @@ export const useStyles = createStyles(({ token, css }) => ({
   orgCount: css`
     flex-shrink: 0;
     color: ${token.colorTextTertiary};
-    font-size: 11px;
+    font-size: 11.5px;
     font-variant-numeric: tabular-nums;
   `,
   content: css`
@@ -478,15 +555,11 @@ export const useStyles = createStyles(({ token, css }) => ({
     padding: 4px 0 0;
     overflow: visible;
 
+    /* 列数由 useFitCols 按可用宽度计算，这里只处理堆叠后不再需要固定行高 */
     @media (max-width: 992px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: none;
       grid-auto-rows: minmax(200px, auto);
       padding-bottom: 4px;
-    }
-
-    @media (max-width: 576px) {
-      grid-template-columns: 1fr;
     }
   `,
   cardCell: css`
@@ -727,6 +800,14 @@ export const useStyles = createStyles(({ token, css }) => ({
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+  `,
+  gridFitHint: css`
+    padding: 4px 8px;
+    color: ${token.colorTextSecondary};
+    font-size: 11.5px;
+    line-height: 1.5;
+    background: ${token.colorFillQuaternary};
+    border-radius: 7px;
   `,
   gridHint: css`
     color: ${token.colorTextTertiary};
