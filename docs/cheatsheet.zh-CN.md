@@ -68,6 +68,7 @@ npm install                                                # 更新依赖
 |------|------|
 | `npm start` | 启动开发服务器（UMI_ENV=dev，带 Mock） |
 | `npm run dev` | 启动开发服务器（UMI_ENV=dev，无 Mock） |
+| `npm run start:auto` | 免登启动（带 Mock，默认 admin 身份，仅本地预览用） |
 | `npm run start:no-mock` | 无 Mock 启动 |
 | `npm run start:pre` | 预发布环境启动 |
 | `npm run start:test` | 测试环境启动 |
@@ -482,6 +483,13 @@ export default {
 
 **Q: 如何关闭 Mock？**
 `npm run start:no-mock` 或 `cross-env MOCK=none max dev`
+
+**Q: 如何免登进入系统？**
+`npm run start:auto`，它等价于 `cross-env UMI_ENV=dev ANT_DESIGN_PRO_ONLY_DO_NOT_USE_IN_YOUR_PRODUCTION=site max dev`。
+该变量让 `mock/user.ts` 的 `/api/currentUser` 直接返回 admin，省掉登录步骤；仅在带 Mock 时生效，禁止用于生产环境。
+
+**Q: 为什么 `npm run dev` 用 admin/ant.design 登不上？**
+`admin/ant.design` 只存在于 `mock/user.ts`，而 `npm run dev` 带了 `MOCK=none`，`/api/login/account` 无人处理会被 dev server 回退成 HTML，前端解析失败即登录失败。
 
 **Q: 如何修改主题色？**
 修改 `config/defaultSettings.ts` 的 `colorPrimary`，开发时可用 SettingDrawer 实时调整。

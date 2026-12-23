@@ -68,6 +68,7 @@ npm install                                                # Update dependencies
 |---------|-------------|
 | `npm start` | Start dev server (UMI_ENV=dev, with Mock) |
 | `npm run dev` | Start dev server (UMI_ENV=dev, no Mock) |
+| `npm run start:auto` | Start with Mock and auto-login as admin (local preview only) |
 | `npm run start:no-mock` | Start without Mock |
 | `npm run start:pre` | Pre-production environment |
 | `npm run start:test` | Test environment |
@@ -482,6 +483,13 @@ export default {
 
 **Q: How to disable Mock?**
 `npm run start:no-mock` or `cross-env MOCK=none max dev`
+
+**Q: How to skip the login page?**
+`npm run start:auto`, equivalent to `cross-env UMI_ENV=dev ANT_DESIGN_PRO_ONLY_DO_NOT_USE_IN_YOUR_PRODUCTION=site max dev`.
+It makes `/api/currentUser` in `mock/user.ts` return an admin user immediately. Requires Mock and must never be used in production.
+
+**Q: Why can't I log in with admin/ant.design under `npm run dev`?**
+Those credentials only exist in `mock/user.ts`, while `npm run dev` sets `MOCK=none`. With no handler, `/api/login/account` falls back to the dev server HTML, so the client can't parse a login response.
 
 **Q: How to change the primary color?**
 Edit `colorPrimary` in `config/defaultSettings.ts`. Use SettingDrawer for live preview in dev mode.
