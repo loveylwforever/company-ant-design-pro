@@ -26,7 +26,6 @@ import type {
   ModelTask,
   TaskIcon,
 } from './data';
-import { MODELS } from './data';
 
 export const TASK_ICONS: Record<TaskIcon, React.ReactNode> = {
   edit: <EditOutlined />,
@@ -59,22 +58,38 @@ export const formatCount = (value: number): string => {
 };
 
 const countBy = <T extends string>(
+  models: ModelItem[],
   getKey: (model: ModelItem) => T,
 ): Record<T, number> => {
   const counts: Record<string, number> = {};
-  MODELS.forEach((model) => {
+  models.forEach((model) => {
     const key = getKey(model);
     counts[key] = (counts[key] ?? 0) + 1;
   });
   return counts as Record<T, number>;
 };
 
-export const TASK_COUNTS = countBy<ModelTask>((model) => model.task);
-export const FRAMEWORK_COUNTS = countBy<ModelFramework>(
-  (model) => model.framework,
-);
-export const LANGUAGE_COUNTS = countBy<ModelLanguage>(
-  (model) => model.language,
-);
-export const LICENSE_COUNTS = countBy<ModelLicense>((model) => model.license);
-export const ORG_COUNTS = countBy<string>((model) => model.orgId);
+/** 侧栏各分组显示的数量，随接口返回的模型列表计算 */
+export interface FilterCounts {
+  task: Record<ModelTask, number>;
+  framework: Record<ModelFramework, number>;
+  language: Record<ModelLanguage, number>;
+  license: Record<ModelLicense, number>;
+  org: Record<string, number>;
+}
+
+export const EMPTY_FILTER_COUNTS: FilterCounts = {
+  task: {} as Record<ModelTask, number>,
+  framework: {} as Record<ModelFramework, number>,
+  language: {} as Record<ModelLanguage, number>,
+  license: {} as Record<ModelLicense, number>,
+  org: {},
+};
+
+export const buildFilterCounts = (models: ModelItem[]): FilterCounts => ({
+  task: countBy<ModelTask>(models, (model) => model.task),
+  framework: countBy<ModelFramework>(models, (model) => model.framework),
+  language: countBy<ModelLanguage>(models, (model) => model.language),
+  license: countBy<ModelLicense>(models, (model) => model.license),
+  org: countBy<string>(models, (model) => model.orgId),
+});

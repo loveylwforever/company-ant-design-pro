@@ -1,6 +1,6 @@
 import { PageContainer } from '@ant-design/pro-components';
-import { useIntl } from '@umijs/max';
-import { Empty, Pagination } from 'antd';
+import { useIntl, useRequest } from '@umijs/max';
+import { Button, Empty, Pagination, Spin } from 'antd';
 import React, {
   useCallback,
   useEffect,
@@ -13,7 +13,9 @@ import ModelCard from './components/ModelCard';
 import ModelDetailDrawer from './components/ModelDetailDrawer';
 import ModelTable from './components/ModelTable';
 import ModelToolbar from './components/ModelToolbar';
+import { EMPTY_FILTER_COUNTS } from './constants';
 import type { ModelItem } from './data';
+import { queryModels } from './service';
 import { useStyles } from './style';
 import type { Locale, Translate } from './types';
 import { useFitCols } from './useFitCols';
@@ -51,7 +53,16 @@ const ModelManagement: React.FC = () => {
     [view, gridCols, grid.rows, listPageSize],
   );
 
-  const filters = useModelFilters(gridPageSize);
+  // 模型目录来自 mock 接口（mock/model.ts），一次取回后在本地做筛选与分页
+  const {
+    data: modelResult,
+    loading,
+    error,
+    refresh,
+  } = useRequest(queryModels, { formatResult: (res) => res });
+  const models = useMemo(() => modelResult?.data ?? [], [modelResult]);
+
+  const filters = useModelFilters(models, gridPageSize);
   const { setPageSize: setFilterPageSize, setCurrent: setFilterCurrent } =
     filters;
 
@@ -128,6 +139,8 @@ const ModelManagement: React.FC = () => {
           data-collapsed={collapsed ? 'true' : 'false'}
         >
           <FilterMenu
+            total={models.length}
+            counts={filters.counts ?? EMPTY_FILTER_COUNTS}
             query={filters.query}
             active={filters.active}
             openKeys={openKeys}
@@ -163,7 +176,11 @@ const ModelManagement: React.FC = () => {
             onViewChange={handleViewChange}
           />
 
-          {filters.pageModels.length > 0 ? (
+          {loading ? (
+            <div className={styles.empty}>
+              <Spin />
+            </div>
+          ) : filters.pageModels.length > 0 ? (
             <>
               {view === 'card' ? (
                 <div
@@ -237,11 +254,24 @@ const ModelManagement: React.FC = () => {
           ) : (
             <div className={styles.empty}>
               <Empty
-                description={translate(
-                  'pages.model.empty',
-                  '没有匹配的模型，试试其他筛选条件',
+                description={
+                  error
+                    ? translate(
+                        'pages.model.loadFailed',
+                        '模型目录加载失败，请确认 mock 或后端接口可用',
+                      )
+                    : translate(
+                        'pages.model.empty',
+                        '没有匹配的模型，试试其他筛选条件',
+                      )
+                }
+              >
+                {error && (
+                  <Button type="primary" onClick={refresh}>
+                    {translate('pages.model.reload', '重新加载')}
+                  </Button>
                 )}
-              />
+              </Empty>
             </div>
           )}
         </main>

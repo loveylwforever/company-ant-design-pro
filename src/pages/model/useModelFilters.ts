@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { buildFilterCounts } from './constants';
 import type { ModelItem } from './data';
-import { getOrg, MODELS } from './data';
+import { getOrg } from './data';
 import type { ActiveFilter, SortMode, SortOrder } from './types';
 
 const matchesFilter = (model: ModelItem, filter: ActiveFilter): boolean => {
@@ -22,7 +23,7 @@ const matchesFilter = (model: ModelItem, filter: ActiveFilter): boolean => {
   return true;
 };
 
-export function useModelFilters(initialPageSize = 12) {
+export function useModelFilters(models: ModelItem[], initialPageSize = 12) {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState<ActiveFilter>({
     type: 'home',
@@ -39,7 +40,7 @@ export function useModelFilters(initialPageSize = 12) {
 
   const filtered = useMemo(() => {
     const keyword = query.trim().toLowerCase();
-    const list = MODELS.filter((model) => {
+    const list = models.filter((model) => {
       if (!matchesFilter(model, active)) return false;
 
       return (
@@ -69,7 +70,7 @@ export function useModelFilters(initialPageSize = 12) {
       }
       return result * factor;
     });
-  }, [query, active, sort, sortOrder]);
+  }, [models, query, active, sort, sortOrder]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safeCurrent = Math.min(current, totalPages);
@@ -78,6 +79,8 @@ export function useModelFilters(initialPageSize = 12) {
     () => filtered.slice((safeCurrent - 1) * pageSize, safeCurrent * pageSize),
     [filtered, safeCurrent, pageSize],
   );
+
+  const counts = useMemo(() => buildFilterCounts(models), [models]);
 
   const resetFilters = () => {
     setQuery('');
@@ -100,6 +103,7 @@ export function useModelFilters(initialPageSize = 12) {
     setPageSize,
     filtered,
     pageModels,
+    counts,
     resetFilters,
   };
 }

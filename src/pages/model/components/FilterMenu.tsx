@@ -7,13 +7,15 @@ import type { InputRef } from 'antd';
 import { Input, Tooltip } from 'antd';
 import clsx from 'clsx';
 import React, { useEffect, useRef, useState } from 'react';
-import { MODELS } from '../data';
+import type { FilterCounts } from '../constants';
 import { useStyles } from '../style';
 import type { ActiveFilter, FilterType, Locale, Translate } from '../types';
 import FilterRail from './FilterRail';
 import FilterSections from './FilterSections';
 
 interface FilterMenuProps {
+  total: number;
+  counts: FilterCounts;
   query: string;
   active: ActiveFilter;
   openKeys: string[];
@@ -34,6 +36,8 @@ const SECTION_GAP = 12;
 const MAX_SPREAD_EXTRA = 34;
 
 const FilterMenu: React.FC<FilterMenuProps> = ({
+  total,
+  counts,
   query,
   active,
   openKeys,
@@ -199,7 +203,7 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
             <AppstoreOutlined />
           </span>
           <span className={styles.filterRowText}>{allLabel}</span>
-          <span className={styles.sectionCount}>{MODELS.length}</span>
+          <span className={styles.sectionCount}>{total}</span>
         </button>
       </div>
 
@@ -213,6 +217,7 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
         ref={scrollRef}
       >
         <FilterSections
+          counts={counts}
           active={active}
           openKeys={openKeys}
           locale={locale}

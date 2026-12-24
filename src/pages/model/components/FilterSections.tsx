@@ -7,15 +7,8 @@ import {
 } from '@ant-design/icons';
 import { Tooltip } from 'antd';
 import React from 'react';
-import {
-  FRAMEWORK_COUNTS,
-  LANGUAGE_COUNTS,
-  LANGUAGE_ICONS,
-  LICENSE_COUNTS,
-  ORG_COUNTS,
-  TASK_COUNTS,
-  TASK_ICONS,
-} from '../constants';
+import type { FilterCounts } from '../constants';
+import { LANGUAGE_ICONS, TASK_ICONS } from '../constants';
 import {
   FRAMEWORKS,
   LANGUAGE_LABELS,
@@ -31,6 +24,7 @@ import type { ActiveFilter, FilterType, Locale, Translate } from '../types';
 import FilterSection from './FilterSection';
 
 interface FilterSectionsProps {
+  counts: FilterCounts;
   active: ActiveFilter;
   openKeys: string[];
   locale: Locale;
@@ -40,6 +34,7 @@ interface FilterSectionsProps {
 }
 
 const FilterSections: React.FC<FilterSectionsProps> = ({
+  counts,
   active,
   openKeys,
   locale,
@@ -79,7 +74,7 @@ const FilterSections: React.FC<FilterSectionsProps> = ({
                   {TASK_LABELS[task][locale]}
                 </span>
                 <span className={styles.filterCount}>
-                  {TASK_COUNTS[task] ?? 0}
+                  {counts.task[task] ?? 0}
                 </span>
               </button>
             );
@@ -111,7 +106,7 @@ const FilterSections: React.FC<FilterSectionsProps> = ({
                 {LANGUAGE_ICONS[LANGUAGE_LABELS[language].icon]}
                 <span>{LANGUAGE_LABELS[language][locale]}</span>
                 <span className={styles.filterCount}>
-                  {LANGUAGE_COUNTS[language] ?? 0}
+                  {counts.language[language] ?? 0}
                 </span>
               </button>
             );
@@ -149,7 +144,7 @@ const FilterSections: React.FC<FilterSectionsProps> = ({
                   </span>
                   <span className={styles.orgName}>{org.name}</span>
                   <span className={styles.orgCount}>
-                    {ORG_COUNTS[org.id] ?? 0}
+                    {counts.org[org.id] ?? 0}
                   </span>
                 </button>
               </Tooltip>
@@ -181,7 +176,7 @@ const FilterSections: React.FC<FilterSectionsProps> = ({
               >
                 <span>{framework}</span>
                 <span className={styles.filterCount}>
-                  {FRAMEWORK_COUNTS[framework] ?? 0}
+                  {counts.framework[framework] ?? 0}
                 </span>
               </button>
             );
@@ -212,7 +207,7 @@ const FilterSections: React.FC<FilterSectionsProps> = ({
               >
                 <span>{LICENSE_LABELS[license].label}</span>
                 <span className={styles.filterCount}>
-                  {LICENSE_COUNTS[license] ?? 0}
+                  {counts.license[license] ?? 0}
                 </span>
               </button>
             );

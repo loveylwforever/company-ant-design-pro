@@ -56,3 +56,6 @@ requestRecord.mock.js
 
 .vitest
 e2e-out
+
+# cloudflare-worker lockfile (local only)
+cloudflare-worker/package-lock.json
