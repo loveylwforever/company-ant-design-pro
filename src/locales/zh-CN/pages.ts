@@ -97,6 +97,8 @@ export default {
   'pages.model.filter.collapse': '收起筛选',
   'pages.model.filter.expand': '展开筛选',
   'pages.model.empty': '没有匹配的模型，试试其他筛选条件',
+  'pages.model.loadFailed': '模型目录加载失败，请检查接口或网络后重试',
+  'pages.model.reload': '重新加载',
   'pages.model.detail.status': '模型状态',
   'pages.model.detail.desc': '简介',
   'pages.model.detail.info': '基本信息',

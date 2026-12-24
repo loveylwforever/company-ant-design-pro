@@ -66,6 +66,8 @@ export default defineConfig({
         'src/**/index.style.ts',
       ],
     },
+    // 团队约定：测试只用于临时验证，验证完就删，仓库里没有常驻用例。
+    // 因此空跑不算失败；CI 不再跑覆盖率任务，避免出现「没测也绿」的假信号。
     passWithNoTests: true,
     testTimeout: 15000,
   },

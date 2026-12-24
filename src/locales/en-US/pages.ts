@@ -102,6 +102,9 @@ export default {
   'pages.model.filter.collapse': 'Collapse filters',
   'pages.model.filter.expand': 'Expand filters',
   'pages.model.empty': 'No models match your filters',
+  'pages.model.loadFailed':
+    'Could not load the model catalog. Check the API or your network.',
+  'pages.model.reload': 'Reload',
   'pages.model.detail.status': 'Status',
   'pages.model.detail.desc': 'Description',
   'pages.model.detail.info': 'Details',

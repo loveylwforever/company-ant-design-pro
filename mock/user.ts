@@ -8,7 +8,11 @@ const { ANT_DESIGN_PRO_ONLY_DO_NOT_USE_IN_YOUR_PRODUCTION } = process.env;
  * current user access， if is '', user need login
  * 如果是 pro 的预览，默认是有权限的
  */
-let access = ANT_DESIGN_PRO_ONLY_DO_NOT_USE_IN_YOUR_PRODUCTION === 'site' ? 'admin' : '';
+let access =
+  ANT_DESIGN_PRO_ONLY_DO_NOT_USE_IN_YOUR_PRODUCTION === 'site' ? 'admin' : '';
+
+/** mock 固定验证码，与登录页「获取验证码」的提示文案保持一致 */
+const MOCK_CAPTCHA = '1234';
 
 const getAccess = () => {
   return access;
@@ -79,13 +83,26 @@ export default {
       access = 'user';
       return;
     }
+    // 手机号登录：mock 只认 11 位手机号 + 固定验证码，避免任意号码直接拿到管理员
     if (type === 'mobile') {
+      const { mobile, captcha } = req.body ?? {};
+      const validMobile = typeof mobile === 'string' && /^1\d{10}$/.test(mobile);
+      const validCaptcha = captcha === MOCK_CAPTCHA;
+      if (validMobile && validCaptcha) {
+        res.send({
+          status: 'ok',
+          type,
+          currentAuthority: 'admin',
+        });
+        access = 'admin';
+        return;
+      }
       res.send({
-        status: 'ok',
+        status: 'error',
         type,
-        currentAuthority: 'admin',
+        currentAuthority: 'guest',
       });
-      access = 'admin';
+      access = 'guest';
       return;
     }
 

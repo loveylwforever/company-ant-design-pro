@@ -43,7 +43,18 @@ export const useStyles = createStyles(({ css, token }) => ({
     padding: ${token.paddingMD}px;
     border-top: 1px solid ${token.colorBorderSecondary};
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  `,
+
+  serviceHint: css`
+    max-width: 940px;
+    width: 100%;
+    color: ${token.colorTextTertiary};
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
   `,
 
   footerCenter: css`
@@ -53,7 +64,7 @@ export const useStyles = createStyles(({ css, token }) => ({
     align-items: center;
     justify-content: center;
     padding: ${token.paddingLG}px;
-    gap: 32px;
+    gap: 20px;
     margin-top: -10%;
   `,
 

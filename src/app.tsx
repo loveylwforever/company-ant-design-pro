@@ -6,7 +6,7 @@ import {
 import type { Settings as LayoutSettings } from '@ant-design/pro-components';
 import type { RequestConfig, RunTimeLayoutConfig } from '@umijs/max';
 import { getIntl, history, Link } from '@umijs/max';
-import { Tooltip } from 'antd';
+import { Alert, Tooltip } from 'antd';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import React from 'react';
@@ -34,6 +34,25 @@ const loginPath = '/user/login';
 const apiBaseUrl =
   typeof process !== 'undefined' ? process.env.API_BASE_URL : undefined;
 
+/** 只有鉴权失败才算「未登录」；网络中断、5xx 不能把用户当成退出登录 */
+const isAuthError = (error: any) => {
+  const status = error?.response?.status ?? error?.info?.errorCode;
+  return status === 401 || status === 403;
+};
+
+const describeFetchError = (error: any) => {
+  const status = error?.response?.status ?? error?.info?.errorCode;
+  return status ? `HTTP ${status}` : error?.message || 'Network error';
+};
+
+const redirectToLogin = () => {
+  const { pathname, search, hash } = history.location;
+  if (pathname === loginPath) return;
+  history.replace(
+    `${loginPath}?redirect=${encodeURIComponent(pathname + search + hash)}`,
+  );
+};
+
 /**
  * @see https://umijs.org/docs/api/runtime-config#getinitialstate
  * */
@@ -43,34 +62,36 @@ export async function getInitialState(): Promise<{
   loading?: boolean;
   fetchUserInfo?: () => Promise<API.CurrentUser | undefined>;
   settingDrawerOpen?: boolean;
+  /** 拉取用户信息失败（非鉴权原因）时的原因；有值时表示「用户未知」而非「未登录」 */
+  userLoadError?: string;
 }> {
+  let userLoadError: string | undefined;
+
   const fetchUserInfo = async () => {
     try {
       const msg = await queryCurrentUser({
         skipErrorHandler: true,
       });
+      userLoadError = undefined;
       return msg.data;
-    } catch (_error) {
-      const { pathname, search, hash } = history.location;
-      history.replace(
-        `${loginPath}?redirect=${encodeURIComponent(pathname + search + hash)}`,
-      );
+    } catch (error) {
+      if (isAuthError(error)) {
+        userLoadError = undefined;
+        redirectToLogin();
+      } else {
+        userLoadError = describeFetchError(error);
+      }
     }
     return undefined;
   };
   // 如果不是登录页面，执行
   const { location } = history;
-  if (location.pathname !== loginPath) {
-    const currentUser = await fetchUserInfo();
-    return {
-      fetchUserInfo,
-      currentUser,
-      settings: defaultSettings as Partial<LayoutSettings>,
-      settingDrawerOpen: false,
-    };
-  }
+  const currentUser =
+    location.pathname !== loginPath ? await fetchUserInfo() : undefined;
   return {
     fetchUserInfo,
+    currentUser,
+    userLoadError,
     settings: defaultSettings as Partial<LayoutSettings>,
     settingDrawerOpen: false,
   };
@@ -120,11 +141,13 @@ export const layout: RunTimeLayoutConfig = ({
     footerRender: () => <Footer />,
     onPageChange: () => {
       const { location } = history;
-      // 如果没有登录，重定向到 login
-      if (!initialState?.currentUser && location.pathname !== loginPath) {
-        history.replace(
-          `${loginPath}?redirect=${encodeURIComponent(location.pathname + location.search + location.hash)}`,
-        );
+      // 只有确认「未登录」才跳登录页；用户信息拉取失败（网络/5xx）时留在当前页并提示
+      if (
+        !initialState?.currentUser &&
+        !initialState?.userLoadError &&
+        location.pathname !== loginPath
+      ) {
+        redirectToLogin();
       }
     },
     bgLayoutImgList: [
@@ -210,6 +233,21 @@ export const layout: RunTimeLayoutConfig = ({
       // if (initialState?.loading) return <PageLoading />;
       return (
         <>
+          {initialState?.userLoadError ? (
+            <Alert
+              banner
+              type="warning"
+              style={{ marginBlockEnd: 12 }}
+              title={intl.formatMessage(
+                {
+                  id: 'app.user.loadFailed',
+                  defaultMessage:
+                    '用户信息加载失败（{reason}），页面数据可能不完整，请刷新重试。',
+                },
+                { reason: initialState.userLoadError },
+              )}
+            />
+          ) : null}
           {children}
           <FeedbackBridge />
           <SiderResizer

@@ -9,6 +9,8 @@ export const CARD_MIN_WIDTH = 200;
 export const CARD_GAP = 10;
 /* 常规桌面下最多 6 列，作为兜底上限 */
 const FALLBACK_COLS = 6;
+/* 首帧还没量到宽度时按默认宫格 4 列渲染，避免先排 6 列再跳回 4 列 */
+const INITIAL_COLS = 4;
 
 export const fitColsOf = (width: number) => {
   if (!Number.isFinite(width) || width <= 0) return FALLBACK_COLS;
@@ -27,7 +29,7 @@ export const fitColsOf = (width: number) => {
  * 用户设置的列数超过可用宽度时自动降列，避免卡片内部被挤压。
  */
 export const useFitCols = (ref: RefObject<HTMLElement | null>) => {
-  const [fitCols, setFitCols] = useState(FALLBACK_COLS);
+  const [fitCols, setFitCols] = useState(INITIAL_COLS);
 
   useEffect(() => {
     const el = ref.current;

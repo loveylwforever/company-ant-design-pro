@@ -12,6 +12,8 @@ export default {
   'app.error.home': '返回首页',
   'app.request.offline': '网络不可用，请检查网络连接后重试。',
   'app.request.httpError': '请求失败（状态码：{status}）',
+  'app.user.loadFailed':
+    '用户信息加载失败（{reason}），页面数据可能不完整，请刷新重试。',
   'app.request.noResponse': '服务无响应，请稍后重试。',
   'app.request.error': '请求出错，请稍后重试。',
 };

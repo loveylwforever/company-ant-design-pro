@@ -1,13 +1,7 @@
 import { PageContainer } from '@ant-design/pro-components';
 import { useIntl, useRequest } from '@umijs/max';
 import { Button, Empty, Pagination, Spin } from 'antd';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import FilterMenu from './components/FilterMenu';
 import ModelCard from './components/ModelCard';
 import ModelDetailDrawer from './components/ModelDetailDrawer';
@@ -63,12 +57,7 @@ const ModelManagement: React.FC = () => {
   const models = useMemo(() => modelResult?.data ?? [], [modelResult]);
 
   const filters = useModelFilters(models, gridPageSize);
-  const { setPageSize: setFilterPageSize, setCurrent: setFilterCurrent } =
-    filters;
-
-  useEffect(() => {
-    setFilterPageSize(gridPageSize);
-  }, [gridPageSize, setFilterPageSize]);
+  const { setCurrent: setFilterCurrent } = filters;
 
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<ModelItem | null>(null);
@@ -139,7 +128,7 @@ const ModelManagement: React.FC = () => {
           data-collapsed={collapsed ? 'true' : 'false'}
         >
           <FilterMenu
-            total={models.length}
+            total={filters.searchedCount}
             counts={filters.counts ?? EMPTY_FILTER_COUNTS}
             query={filters.query}
             active={filters.active}
@@ -236,14 +225,11 @@ const ModelManagement: React.FC = () => {
                       )
                     }
                     onChange={(page, size) => {
-                      const changed =
-                        page !== filters.current || size !== filters.pageSize;
                       if (view === 'list' && size !== listPageSize) {
                         setListPageSize(size);
                       }
                       filters.setCurrent(page);
-                      filters.setPageSize(size);
-                      if (changed && window.scrollY > 0) {
+                      if (window.scrollY > 0) {
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }
                     }}

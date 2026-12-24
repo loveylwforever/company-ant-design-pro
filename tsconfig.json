@@ -19,5 +19,23 @@
       "@root/*": ["./*"]
     }
   },
-  "include": ["./**/*.d.ts", "./**/*.ts", "./**/*.tsx"]
+  "include": [
+    "./*.ts",
+    "./src/**/*",
+    "./config/**/*",
+    "./mock/**/*",
+    "./shared/**/*",
+    "./tests/**/*",
+    "./e2e/**/*",
+    "./types/**/*"
+  ],
+  "exclude": [
+    "./node_modules/**",
+    "./dist/**",
+    "./src/.umi/**",
+    "./src/.umi-production/**",
+    "./src/.umi-test/**",
+    "./cloudflare-worker/**",
+    "./e2e-out/**"
+  ]
 }

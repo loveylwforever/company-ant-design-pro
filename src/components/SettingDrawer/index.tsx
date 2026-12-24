@@ -51,16 +51,26 @@ const SettingDrawer: React.FC<SettingDrawerProps> = ({
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    const body = document.body;
+    // 只对布局根节点做反色，抽屉、弹窗、Toast 都不跟着变，避免整页一起失真
+    const layout = document.querySelector<HTMLElement>('.ant-pro-layout');
+    if (!layout) return;
+
     if (current.colorWeak) {
-      if (body.dataset.proSettingDrawer === undefined) {
-        body.dataset.proSettingDrawer = body.style.filter;
+      if (layout.dataset.proSettingDrawer === undefined) {
+        layout.dataset.proSettingDrawer = layout.style.filter;
       }
-      body.style.filter = 'invert(80%)';
-    } else if (body.dataset.proSettingDrawer !== undefined) {
-      body.style.filter = body.dataset.proSettingDrawer;
-      delete body.dataset.proSettingDrawer;
+      layout.style.filter = 'invert(80%)';
+    } else if (layout.dataset.proSettingDrawer !== undefined) {
+      layout.style.filter = layout.dataset.proSettingDrawer;
+      delete layout.dataset.proSettingDrawer;
     }
+
+    return () => {
+      if (layout.dataset.proSettingDrawer !== undefined) {
+        layout.style.filter = layout.dataset.proSettingDrawer;
+        delete layout.dataset.proSettingDrawer;
+      }
+    };
   }, [current.colorWeak]);
 
   const setOpen = (next: boolean) => {
@@ -88,7 +98,7 @@ const SettingDrawer: React.FC<SettingDrawerProps> = ({
     cleanupThemeStyle();
     const style = document.createElement('style');
     style.textContent =
-      '*, *::before, *::after { transition: none !important; }';
+      '.ant-pro-layout *, .ant-pro-layout *::before, .ant-pro-layout *::after { transition: none !important; }';
     document.head.appendChild(style);
     themeStyleRef.current = style;
 

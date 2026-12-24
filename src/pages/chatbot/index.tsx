@@ -17,7 +17,7 @@ import React, {
 } from 'react';
 
 import type { ConversationItem, ParsedMessage } from './data';
-import { createChatProvider } from './service';
+import { CHAT_CONFIGURED, createChatProvider } from './service';
 import { useStyles } from './style';
 
 const WELCOME_TEXT = '🤖 你好，有什么可以帮你？';
@@ -171,6 +171,7 @@ const ChatbotPage: React.FC = () => {
   });
 
   const sendMessage = (content: string) => {
+    if (!CHAT_CONFIGURED) return;
     setInputValue('');
     setConversations((prev) =>
       prev.map((c) =>
@@ -303,13 +304,23 @@ const ChatbotPage: React.FC = () => {
                     <TypewriterTitle />
                   </div>
                 )}
+                <div className={styles.serviceHint} data-role="service-hint">
+                  {CHAT_CONFIGURED
+                    ? '聊天内容会发送到 CHAT_API_URL 指定的外部模型服务，请勿粘贴敏感信息。'
+                    : '未配置模型服务：请设置环境变量 CHAT_API_URL 后再使用。'}
+                </div>
                 <Sender
                   value={inputValue}
                   onChange={setInputValue}
                   loading={isRequesting}
+                  disabled={!CHAT_CONFIGURED}
                   onSubmit={sendMessage}
                   onCancel={abort}
-                  placeholder="输入消息，按 Enter 发送..."
+                  placeholder={
+                    CHAT_CONFIGURED
+                      ? '输入消息，按 Enter 发送...'
+                      : '未配置模型服务，暂时无法发送'
+                  }
                   autoSize={{ minRows: 4, maxRows: 8 }}
                   style={{ maxWidth: 940, width: '100%' }}
                   styles={{ input: { paddingBlock: 0 } }}

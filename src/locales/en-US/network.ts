@@ -15,6 +15,8 @@ export default {
   'app.request.offline':
     'Network unavailable. Please check your connection and try again.',
   'app.request.httpError': 'Request failed (status: {status})',
+  'app.user.loadFailed':
+    'Could not load your profile ({reason}). Some data may be missing — please refresh.',
   'app.request.noResponse': 'No response from server. Please try again.',
   'app.request.error': 'Request failed. Please try again.',
 };

@@ -23,7 +23,7 @@ const matchesFilter = (model: ModelItem, filter: ActiveFilter): boolean => {
   return true;
 };
 
-export function useModelFilters(models: ModelItem[], initialPageSize = 12) {
+export function useModelFilters(models: ModelItem[], pageSize: number) {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState<ActiveFilter>({
     type: 'home',
@@ -32,24 +32,25 @@ export function useModelFilters(models: ModelItem[], initialPageSize = 12) {
   const [sort, setSort] = useState<SortMode>('downloads');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
   const [current, setCurrent] = useState(1);
-  const [pageSize, setPageSize] = useState(initialPageSize);
 
   useEffect(() => {
     setCurrent(1);
   }, [query, active, sort, sortOrder]);
 
-  const filtered = useMemo(() => {
+  // 搜索命中的集合：侧栏计数与列表都基于它，保证「搜出来的数字」和列表一致
+  const searched = useMemo(() => {
     const keyword = query.trim().toLowerCase();
-    const list = models.filter((model) => {
-      if (!matchesFilter(model, active)) return false;
+    if (!keyword) return models;
 
-      return (
-        !keyword ||
-        `${model.name} ${getOrg(model.orgId)?.name ?? ''} ${model.description.zh} ${model.description.en} ${model.framework}`
-          .toLowerCase()
-          .includes(keyword)
-      );
-    });
+    return models.filter((model) =>
+      `${model.name} ${getOrg(model.orgId)?.name ?? ''} ${model.description.zh} ${model.description.en} ${model.framework}`
+        .toLowerCase()
+        .includes(keyword),
+    );
+  }, [models, query]);
+
+  const filtered = useMemo(() => {
+    const list = searched.filter((model) => matchesFilter(model, active));
 
     const factor = sortOrder === 'desc' ? -1 : 1;
     return [...list].sort((a, b) => {
@@ -70,7 +71,7 @@ export function useModelFilters(models: ModelItem[], initialPageSize = 12) {
       }
       return result * factor;
     });
-  }, [models, query, active, sort, sortOrder]);
+  }, [searched, active, sort, sortOrder]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safeCurrent = Math.min(current, totalPages);
@@ -80,7 +81,7 @@ export function useModelFilters(models: ModelItem[], initialPageSize = 12) {
     [filtered, safeCurrent, pageSize],
   );
 
-  const counts = useMemo(() => buildFilterCounts(models), [models]);
+  const counts = useMemo(() => buildFilterCounts(searched), [searched]);
 
   const resetFilters = () => {
     setQuery('');
@@ -100,10 +101,10 @@ export function useModelFilters(models: ModelItem[], initialPageSize = 12) {
     current: safeCurrent,
     setCurrent,
     pageSize,
-    setPageSize,
     filtered,
     pageModels,
     counts,
+    searchedCount: searched.length,
     resetFilters,
   };
 }

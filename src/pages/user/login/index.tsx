@@ -16,6 +16,9 @@ import { useStyles } from './style';
  * Validate redirect URL to prevent open redirect attacks.
  * Only allow same-origin relative paths starting with '/'.
  */
+/** mock 环境固定验证码，和 mock/user.ts 里的常量保持一致 */
+const MOCK_CAPTCHA_HINT = '1234';
+
 const getSafeRedirectUrl = (redirect: string | null): string => {
   if (!redirect?.startsWith('/')) return '/';
 
@@ -105,7 +108,9 @@ const Login: React.FC = () => {
     if (!result) {
       return;
     }
-    message.success('获取验证码成功！验证码为：1234');
+    message.success(
+      `获取验证码成功！mock 环境固定验证码为：${MOCK_CAPTCHA_HINT}`,
+    );
   };
 
   const { status, type: loginType } = userLoginState;

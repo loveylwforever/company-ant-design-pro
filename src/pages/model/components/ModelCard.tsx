@@ -13,7 +13,7 @@ import { useStyles } from '../style';
 import type { Locale } from '../types';
 import StatusBadge from './StatusBadge';
 
-const { Paragraph, Text } = Typography;
+const { Text } = Typography;
 
 interface ModelCardProps {
   model: ModelItem;
@@ -40,17 +40,7 @@ const ModelCard: React.FC<ModelCardProps> = ({
       className={styles.card}
       classNames={{ body: styles.cardBody }}
       hoverable={false}
-      role="button"
-      tabIndex={0}
-      aria-label={model.name}
       onClick={() => onOpen(model)}
-      onKeyDown={(event) => {
-        if (event.target !== event.currentTarget) return;
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onOpen(model);
-        }
-      }}
     >
       <div className={styles.cardHead}>
         <div
@@ -62,13 +52,19 @@ const ModelCard: React.FC<ModelCardProps> = ({
           {model.icon}
         </div>
         <div className={styles.cardTitleWrap}>
-          <Text
-            className={styles.cardTitle}
-            strong
-            ellipsis={{ tooltip: model.name }}
+          <button
+            type="button"
+            className={styles.cardTitleButton}
+            onClick={(event) => {
+              event.stopPropagation();
+              onOpen(model);
+            }}
+            title={model.name}
           >
-            {model.name}
-          </Text>
+            <Text className={styles.cardTitle} strong>
+              {model.name}
+            </Text>
+          </button>
           <div className={styles.cardOrg}>
             <Avatar
               size={16}
@@ -90,9 +86,7 @@ const ModelCard: React.FC<ModelCardProps> = ({
       </div>
 
       <div className={styles.cardMain}>
-        <Paragraph className={styles.cardDesc} ellipsis={{ rows: 2 }}>
-          {model.description[locale]}
-        </Paragraph>
+        <div className={styles.cardDesc}>{model.description[locale]}</div>
 
         <div className={styles.tagRow}>
           <Tag color={task.color} className={styles.metaTag} variant="filled">
