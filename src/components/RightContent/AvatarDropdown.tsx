@@ -1,4 +1,4 @@
-import { LogoutOutlined, SkinOutlined } from '@ant-design/icons';
+import { LogoutOutlined, SkinOutlined, UserOutlined } from '@ant-design/icons';
 import { history, useModel } from '@umijs/max';
 import type { MenuProps } from 'antd';
 import { Spin } from 'antd';
@@ -11,6 +11,11 @@ type GlobalHeaderRightProps = {
 };
 
 const menuItems: MenuProps['items'] = [
+  {
+    key: 'account',
+    icon: <UserOutlined />,
+    label: '个人中心',
+  },
   {
     key: 'theme',
     icon: <SkinOutlined />,
@@ -58,6 +63,10 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({
         setInitialState((s) => ({ ...s, currentUser: undefined }));
       });
       loginOut();
+      return;
+    }
+    if (key === 'account') {
+      history.push('/account');
       return;
     }
     if (key === 'theme') {

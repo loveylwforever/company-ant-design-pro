@@ -42,16 +42,24 @@ const DrawerContent: React.FC<DrawerContentProps> = ({
         )}
       >
         {REGIONAL_ITEMS.map((key) => {
-          const renderKey = `${key}Render` as keyof DrawerSettings;
+          // 页脚在 ProLayout 里是 render 函数而不是布尔开关，单独用 footerVisible 表达，
+          // 否则关掉之后再打开会因为 footerRender 被写成 undefined 而恢复不了。
+          const isFooter = key === 'footer';
+          const settingKey = (
+            isFooter ? 'footerVisible' : `${key}Render`
+          ) as keyof DrawerSettings;
           return (
             <SettingRow
               key={key}
               title={t(`app.setting.regionalsettings.${key}`, key)}
               control={
                 <Switch
-                  checked={current[renderKey] !== false}
+                  checked={current[settingKey] !== false}
                   onChange={(checked) =>
-                    onChange(renderKey, checked ? undefined : false)
+                    onChange(
+                      settingKey,
+                      isFooter ? checked : checked ? undefined : false,
+                    )
                   }
                 />
               }

@@ -23,6 +23,7 @@ export type TaskIcon =
   | 'message'
   | 'code'
   | 'picture'
+  | 'video'
   | 'audio'
   | 'number'
   | 'aim'
@@ -56,9 +57,15 @@ export const TASK_LABELS: Record<
     color: 'magenta',
     icon: 'picture',
   },
+  video: {
+    zh: '视频生成',
+    en: 'Video Generation',
+    color: 'volcano',
+    icon: 'video',
+  },
   speech: {
-    zh: '语音识别',
-    en: 'Speech Recognition',
+    zh: '语音',
+    en: 'Speech',
     color: 'orange',
     icon: 'audio',
   },
@@ -141,18 +148,45 @@ export const LICENSE_LABELS: Record<ModelLicense, { label: string }> = {
 export const ORGS: ModelOrg[] = [
   { id: 'qwen', name: 'Qwen', shortName: 'Q', color: '#615ced' },
   { id: 'deepseek', name: 'DeepSeek', shortName: 'DS', color: '#4d6bfe' },
+  { id: 'zhipu', name: 'Z.ai / 智谱', shortName: 'Z', color: '#3b82f6' },
+  { id: 'moonshot', name: 'Moonshot AI', shortName: 'K', color: '#7c3aed' },
+  { id: 'minimax', name: 'MiniMax', shortName: 'Mx', color: '#f59e0b' },
+  { id: 'tencent', name: 'Tencent', shortName: 'T', color: '#0ea5e9' },
   { id: 'meta', name: 'Meta', shortName: 'M', color: '#0668e1' },
-  { id: 'mistral', name: 'Mistral AI', shortName: 'AI', color: '#fa500e' },
-  { id: 'zhipu', name: 'Zhipu AI', shortName: 'Z', color: '#3b82f6' },
-  { id: 'stability', name: 'Stability AI', shortName: 'S', color: '#ec4899' },
-  { id: 'openai', name: 'OpenAI', shortName: 'O', color: '#10b981' },
-  { id: 'baai', name: 'BAAI', shortName: 'B', color: '#059669' },
-  { id: 'ultralytics', name: 'Ultralytics', shortName: 'Y', color: '#ef4444' },
   { id: 'google', name: 'Google', shortName: 'G', color: '#4285f4' },
-  { id: 'shail', name: 'Shanghai AI Lab', shortName: 'AI', color: '#6366f1' },
-  { id: 'microsoft', name: 'Microsoft', shortName: 'Ms', color: '#0078d4' },
-  { id: 'baichuan', name: 'Baichuan', shortName: 'BC', color: '#0891b2' },
+  { id: 'mistral', name: 'Mistral AI', shortName: 'AI', color: '#fa500e' },
+  { id: 'openai', name: 'OpenAI', shortName: 'O', color: '#10b981' },
+  { id: 'nvidia', name: 'NVIDIA', shortName: 'N', color: '#76b900' },
   { id: 'baidu', name: 'Baidu', shortName: '百', color: '#2563eb' },
+  { id: 'baai', name: 'BAAI', shortName: 'B', color: '#059669' },
+  { id: 'shail', name: 'Shanghai AI Lab', shortName: 'SA', color: '#6366f1' },
+  { id: 'inclusionai', name: 'InclusionAI', shortName: 'IA', color: '#0d9488' },
+  {
+    id: 'thinkingmachines',
+    name: 'Thinking Machines',
+    shortName: 'TM',
+    color: '#475569',
+  },
+  { id: 'openbmb', name: 'OpenBMB', shortName: 'OB', color: '#8b5cf6' },
+  { id: 'rednote', name: 'RedNote HiLab', shortName: 'dot', color: '#e11d48' },
+  { id: 'stability', name: 'Stability AI', shortName: 'S', color: '#ec4899' },
+  { id: 'bfl', name: 'Black Forest Labs', shortName: 'FL', color: '#111827' },
+  { id: 'tongyimai', name: 'Tongyi-MAI', shortName: 'TY', color: '#6d28d9' },
+  { id: 'hidream', name: 'HiDream.ai', shortName: 'HD', color: '#db2777' },
+  { id: 'lightricks', name: 'Lightricks', shortName: 'LT', color: '#f97316' },
+  { id: 'meituan', name: 'Meituan', shortName: 'LC', color: '#facc15' },
+  { id: 'kandid', name: 'Kandinsky Lab', shortName: 'KD', color: '#a855f7' },
+  { id: 'roboflow', name: 'Roboflow', shortName: 'RF', color: '#6706ce' },
+  { id: 'ultralytics', name: 'Ultralytics', shortName: 'Y', color: '#ef4444' },
+  { id: 'hexgrad', name: 'hexgrad', shortName: 'H', color: '#0891b2' },
+  { id: 'jina', name: 'Jina AI', shortName: 'J', color: '#4f46e5' },
+  { id: 'nomic', name: 'Nomic AI', shortName: 'No', color: '#84cc16' },
+  {
+    id: 'huggingface',
+    name: 'Hugging Face',
+    shortName: 'HF',
+    color: '#fbbf24',
+  },
 ];
 
 export const FRAMEWORKS: ModelFramework[] = [
@@ -169,6 +203,7 @@ export const TASKS: ModelTask[] = [
   'conversational',
   'code',
   'image',
+  'video',
   'speech',
   'embedding',
   'detection',

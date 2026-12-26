@@ -51,25 +51,7 @@ const ModelDetailDrawer: React.FC<ModelDetailDrawerProps> = ({
       open={Boolean(model)}
       onClose={onClose}
       size={480}
-      title={
-        model ? (
-          <Space>
-            <span
-              className={styles.modelIcon}
-              style={{
-                background: `linear-gradient(135deg, ${model.color}, ${model.color}cc)`,
-                width: 32,
-                height: 32,
-                fontSize: 12,
-                borderRadius: 8,
-              }}
-            >
-              {model.icon}
-            </span>
-            <span>{model.name}</span>
-          </Space>
-        ) : null
-      }
+      title={model ? <span>{model.name}</span> : null}
     >
       {model && task && status && statusColors && (
         <>

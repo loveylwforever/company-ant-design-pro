@@ -43,14 +43,6 @@ const ModelCard: React.FC<ModelCardProps> = ({
       onClick={() => onOpen(model)}
     >
       <div className={styles.cardHead}>
-        <div
-          className={styles.modelIcon}
-          style={{
-            background: `linear-gradient(135deg, ${model.color}, ${model.color}cc)`,
-          }}
-        >
-          {model.icon}
-        </div>
         <div className={styles.cardTitleWrap}>
           <button
             type="button"

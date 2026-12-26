@@ -2,6 +2,25 @@
 import { createStyles } from 'antd-style';
 
 export const useStyles = createStyles(({ css, token }) => ({
+  /**
+   * 让页面吃满布局给的内容区（内容区已扣掉顶栏与页脚，换导航模式或关掉页脚都会自动跟上），
+   * 不再用 100vh - 固定值算高度，避免不同模式下多出一截空白。
+   */
+  pageShell: css`
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+
+    & .ant-pro-grid-content,
+    & .ant-pro-grid-content-children {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+  `,
+
   layout: css`
     display: flex;
     flex: 1;

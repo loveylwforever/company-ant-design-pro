@@ -74,26 +74,6 @@ export const cardsStyles = ({ token, css }: CreateStylesUtils) => ({
     }
   `,
 
-  modelIcon: css`
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    color: ${token.colorTextLightSolid};
-    font-size: 12px;
-    font-weight: 700;
-    border-radius: 9px;
-
-    @container (max-width: 235px) {
-      width: 30px;
-      height: 30px;
-      font-size: 11px;
-      border-radius: 8px;
-    }
-  `,
-
   cardTitleWrap: css`
     flex: 1;
     min-width: 0;

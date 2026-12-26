@@ -3,11 +3,12 @@ import type { CreateStylesUtils } from 'antd-style';
 /** 页面骨架与筛选侧栏外壳（PageContainer、网格布局、侧栏容器） */
 export const shellStyles = ({ token, css, isDarkMode }: CreateStylesUtils) => ({
   pageContainer: css`
-    flex: none;
     display: flex;
     flex-direction: column;
-    /* 整页锁定在一屏内：视口 - 顶栏 56px - 页脚 32px，切页时高度不跳动 */
-    height: calc(100dvh - 56px - 32px);
+    /* 高度不做视口换算，直接吃满布局给的内容区：
+       内容区已经扣掉顶栏与页脚，侧边导航没有顶栏、页脚被关掉时也会自动跟上，
+       不会像写死 100dvh - 56 - 32 那样在底部留出空白 */
+    flex: 1 1 0;
     min-height: 0;
 
     /* 隐藏 PageContainer 在 title={false} 时仍占位的空 PageHeader（顶栏下方 32px 空白） */
@@ -21,6 +22,17 @@ export const shellStyles = ({ token, css, isDarkMode }: CreateStylesUtils) => ({
       display: flex;
       flex-direction: column;
       min-height: 0;
+    }
+
+    /* 窄屏卡片会堆叠成多行，撑满一屏反而把内容压在分页器下面，
+       这里改回自然高度，让页面整体滚动、页脚跟在内容后面 */
+    @media (max-width: 992px) {
+      flex: 0 0 auto;
+
+      & .ant-pro-grid-content,
+      & .ant-pro-grid-content-children {
+        flex: 0 0 auto;
+      }
     }
 
     &.ant-pro-page-container .ant-pro-page-container-children-container {

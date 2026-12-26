@@ -103,6 +103,9 @@ export const layout: RunTimeLayoutConfig = ({
   setInitialState,
 }) => {
   const intl = getIntl();
+  const footerVisible =
+    (initialState?.settings as { footerVisible?: boolean })?.footerVisible !==
+    false;
 
   return {
     // ProLayout 默认给外层 Layout 设了 min-height: 100%，但它的父级高度是
@@ -138,7 +141,9 @@ export const layout: RunTimeLayoutConfig = ({
     // waterMarkProps: {
     //   content: initialState?.currentUser?.name,
     // },
-    footerRender: () => <Footer />,
+    // 页脚显隐交给 footerVisible 布尔值；footerRender 始终保持为函数，
+    // 避免设置里出现 footerRender: undefined 时把这里的默认渲染覆盖掉。
+    footerRender: () => (footerVisible ? <Footer /> : null),
     onPageChange: () => {
       const { location } = history;
       // 只有确认「未登录」才跳登录页；用户信息拉取失败（网络/5xx）时留在当前页并提示

@@ -41,44 +41,34 @@ const ModelTable: React.FC<ModelTableProps> = ({
       render: (_, model) => {
         const org = getOrg(model.orgId);
         return (
-          <div className={styles.tableModelCell}>
-            <span
-              className={styles.tableModelIcon}
-              style={{
-                background: `linear-gradient(135deg, ${model.color}, ${model.color}cc)`,
+          <div className={styles.tableModelText}>
+            <button
+              type="button"
+              className={styles.tableModelName}
+              title={model.name}
+              onClick={(event) => {
+                event.stopPropagation();
+                onOpen(model);
               }}
             >
-              {model.icon}
-            </span>
-            <div className={styles.tableModelText}>
-              <button
-                type="button"
-                className={styles.tableModelName}
-                title={model.name}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onOpen(model);
+              {model.name}
+            </button>
+            <span className={styles.tableModelOrg}>
+              <Avatar
+                size={14}
+                style={{
+                  background: org?.color ?? token.colorPrimary,
+                  fontSize: 7,
+                  lineHeight: '14px',
+                  flexShrink: 0,
                 }}
               >
-                {model.name}
-              </button>
-              <span className={styles.tableModelOrg}>
-                <Avatar
-                  size={14}
-                  style={{
-                    background: org?.color ?? token.colorPrimary,
-                    fontSize: 7,
-                    lineHeight: '14px',
-                    flexShrink: 0,
-                  }}
-                >
-                  {org?.shortName ?? '?'}
-                </Avatar>
-                <span className={styles.tableModelOrgName}>
-                  {org?.name ?? model.orgId}
-                </span>
+                {org?.shortName ?? '?'}
+              </Avatar>
+              <span className={styles.tableModelOrgName}>
+                {org?.name ?? model.orgId}
               </span>
-            </div>
+            </span>
           </div>
         );
       },

@@ -94,26 +94,6 @@ export const contentStyles = ({ token, css }: CreateStylesUtils) => ({
     }
   `,
 
-  tableModelCell: css`
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  `,
-
-  tableModelIcon: css`
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    color: ${token.colorTextLightSolid};
-    font-size: 11px;
-    font-weight: 700;
-    border-radius: 8px;
-  `,
-
   tableModelText: css`
     display: flex;
     flex: 1;

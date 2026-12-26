@@ -9,6 +9,7 @@ export type ModelTask =
   | 'conversational'
   | 'code'
   | 'image'
+  | 'video'
   | 'speech'
   | 'embedding'
   | 'detection'

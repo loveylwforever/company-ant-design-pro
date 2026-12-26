@@ -10,6 +10,8 @@ export type DrawerSettings = {
   colorWeak?: boolean;
   splitMenus?: boolean;
   siderMenuType?: 'sub' | 'group';
+  /** 页脚显隐：单独用布尔值表达，不要把 footerRender 设成 undefined（会盖掉 app.tsx 的默认渲染） */
+  footerVisible?: boolean;
   [key: string]: unknown;
 };
 

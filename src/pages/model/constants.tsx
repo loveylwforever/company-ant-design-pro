@@ -14,6 +14,7 @@ import {
   SyncOutlined,
   ToolFilled,
   TranslationOutlined,
+  VideoCameraOutlined,
 } from '@ant-design/icons';
 import React from 'react';
 import type {
@@ -32,6 +33,7 @@ export const TASK_ICONS: Record<TaskIcon, React.ReactNode> = {
   message: <MessageOutlined />,
   code: <CodeOutlined />,
   picture: <PictureOutlined />,
+  video: <VideoCameraOutlined />,
   audio: <AudioOutlined />,
   number: <NumberOutlined />,
   aim: <AimOutlined />,
@@ -52,6 +54,7 @@ export const STATUS_ICONS: Record<ModelStatus, React.ReactNode> = {
 };
 
 export const formatCount = (value: number): string => {
+  if (value >= 1000000000) return `${(value / 1000000000).toFixed(1)}B`;
   if (value >= 1000000) return `${(value / 1000000).toFixed(1)}M`;
   if (value >= 1000) return `${(value / 1000).toFixed(1)}k`;
   return String(value);

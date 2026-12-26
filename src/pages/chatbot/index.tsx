@@ -238,9 +238,11 @@ const ChatbotPage: React.FC = () => {
   return (
     <PageContainer
       ghost
+      className={styles.pageShell}
       childrenContentStyle={{
         paddingBlock: 0,
-        height: 'calc(100vh - 160px)',
+        flex: 1,
+        minHeight: 0,
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
